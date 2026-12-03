@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📚 유아·청소년 인기도서 대시보드</title>
+<meta name="description" content="나이와 장르로 골라 보는 유아·청소년 인기도서. 검색, 필터, CSV·클립보드·JSON 내보내기 지원.">
+<style>
+  :root{
+    --bg:#faf7f2;
+    --surface:#fffdf9;
+    --surface-2:#f3ece1;
+    --ink:#1f1a15;
+    --muted:#7a6f63;
+    --line:#e6ddd0;
+    --accent:#b45309;
+    --accent-ink:#8a3d05;
+    --accent-soft:#fdf1e3;
+    --teal:#0f766e;
+    --teal-soft:#e6f4f2;
+    --star:#d97706;
+    --shadow:0 1px 2px rgba(31,26,21,.05), 0 10px 28px rgba(31,26,21,.06);
+    --radius:16px;
+    --max:1180px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14110e;
+      --surface:#1c1916;
+      --surface-2:#26211c;
+      --ink:#f4ede3;
+      --muted:#a99c8c;
+      --line:#332c25;
+      --accent:#f0a35e;
+      --accent-ink:#ffc48c;
+      --accent-soft:#2b2117;
+      --teal:#5ec9bd;
+      --teal-soft:#132724;
+      --star:#f5b04c;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    line-height:1.5;word-break:keep-all;
+  }
+  a{color:inherit}
+  button,input,select{font:inherit;color:inherit}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 18px}
+
+  /* ---------- header ---------- */
+  .hero{
+    position:relative;overflow:hidden;
+    background:
+      radial-gradient(900px 380px at 10% -20%, rgba(180,83,9,.13), transparent 60%),
+      radial-gradient(700px 320px at 95% 0%, rgba(15,118,110,.10), transparent 55%),
+      var(--bg);
+    border-bottom:1px solid var(--line);
+  }
+  .hero .wrap{padding-top:30px;padding-bottom:22px}
+  .eyebrow{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--accent-ink)}
+  h1{margin:0;font-size:clamp(24px,4.2vw,38px);line-height:1.18;letter-spacing:-.02em}
+  .sub{margin:10px 0 0;color:var(--muted);font-size:14px;max-width:640px}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .stat{
+    background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    padding:8px 12px;display:flex;align-items:baseline;gap:6px;box-shadow:var(--shadow);
+  }
+  .stat strong{font-size:17px;letter-spacing:-.01em}
+  .stat span{font-size:12px;color:var(--muted)}
+  .sources{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .src{
+    display:inline-flex;align-items:center;gap:6px;font-size:12px;
+    border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--surface);
+    color:var(--muted);cursor:default;
+  }
+  .src b{color:var(--ink);font-weight:700}
+  .src .dot{width:7px;height:7px;border-radius:50%;background:var(--teal)}
+  .src.off .dot{background:#b9aa97}
+  .src.link{cursor:pointer}
+  .src.link:hover{border-color:var(--accent)}
+
+  /* ---------- filters ---------- */
+  .panel{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:14px;margin:18px 0;
+  }
+  .searchrow{display:flex;gap:10px;align-items:center}
+  .search{
+    position:relative;flex:1;min-width:0;
+  }
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.5}
+  .search input{
+    width:100%;padding:12px 40px 12px 40px;border-radius:12px;border:1px solid var(--line);
+    background:var(--bg);outline:none;font-size:15px;
+  }
+  .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .clear-q{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:18px;
+    width:28px;height:28px;border-radius:50%;display:none;
+  }
+  .clear-q:hover{background:var(--surface-2)}
+  .clear-q.show{display:block}
+  .selects{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+  .field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .field label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.02em;padding-left:3px}
+  .field select{
+    width:100%;padding:10px 30px 10px 11px;border-radius:10px;border:1px solid var(--line);
+    background:var(--bg);appearance:none;cursor:pointer;font-size:14px;text-overflow:ellipsis;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a6f63' stroke-width='3'><path d='M6 9l6 6 6-6'/></svg>");
+    background-repeat:no-repeat;background-position:right 11px center;
+  }
+  .field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .reset{
+    border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;
+    cursor:pointer;font-size:13px;color:var(--muted);white-space:nowrap;
+  }
+  .reset:hover{border-color:var(--accent);color:var(--accent-ink)}
+
+  /* ---------- action bar ---------- */
+  .toolbar{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+    margin:6px 0 12px;
+  }
+  .result-meta{font-size:13px;color:var(--muted)}
+  .result-meta b{color:var(--ink);font-size:15px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;border-radius:10px;border:1px solid var(--line);
+    background:var(--surface);padding:9px 13px;font-size:13px;font-weight:700;cursor:pointer;
+    transition:transform .06s ease, border-color .15s ease, background .15s ease;
+  }
+  .btn:hover{border-color:var(--accent)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
+  .btn.teal{background:var(--teal-soft);border-color:transparent;color:var(--teal)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .hint{font-size:12px;color:var(--muted)}
+
+  /* ---------- grid ---------- */
+  .grid{
+    list-style:none;margin:0;padding:0;
+    display:grid;gap:16px;
+    grid-template-columns:repeat(auto-fill,minmax(172px,1fr));
+  }
+  .card{
+    position:relative;display:flex;flex-direction:column;background:var(--surface);
+    border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);
+    cursor:pointer;transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+  }
+  .card:hover{transform:translateY(-2px);border-color:#d8c8b4;box-shadow:0 3px 6px rgba(31,26,21,.06),0 16px 34px rgba(31,26,21,.10)}
+  .card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .card.selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft),var(--shadow)}
+  .cover{position:relative;aspect-ratio:2/3;background:linear-gradient(140deg,#eadfce,#d9c8b1);overflow:hidden;display:block}
+  @media (prefers-color-scheme: dark){.cover{background:linear-gradient(140deg,#2a241d,#3a3027)}}
+  .cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .cover .ph{
+    position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;
+    color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25);font-weight:800;font-size:26px;letter-spacing:.02em;
+    background:linear-gradient(140deg,#c99b64,#a9773f);
+  }
+  .cover .ph small{font-size:11px;font-weight:600;opacity:.85}
+  .rank{
+    position:absolute;left:8px;top:8px;z-index:2;
+    background:rgba(20,16,12,.72);color:#fff;font-size:12px;font-weight:800;
+    border-radius:999px;padding:3px 9px;backdrop-filter:blur(4px);
+  }
+  .pick{
+    position:absolute;right:8px;top:8px;z-index:3;display:flex;align-items:center;justify-content:center;
+    width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.92);
+    box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer;
+  }
+  @media (prefers-color-scheme: dark){.pick{background:rgba(28,25,22,.9)}}
+  .pick input{width:17px;height:17px;accent-color:var(--accent);cursor:pointer;margin:0}
+  .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:5px;flex:1}
+  .title{margin:0;font-size:14px;line-height:1.35;font-weight:800;letter-spacing:-.01em;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .author{margin:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:11.5px;color:var(--muted)}
+  .meta .rate{color:var(--star);font-weight:700}
+  .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+  .tag{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+  .tag.age{background:var(--accent-soft);color:var(--accent-ink)}
+  .tag.genre{background:var(--teal-soft);color:var(--teal)}
+  .tag.nyt{background:#fdeeee;color:#b91c1c}
+  @media (prefers-color-scheme: dark){.tag.nyt{background:#3a1616;color:#fca5a5}}
+  .links{display:flex;gap:10px;margin-top:auto;padding-top:6px;font-size:11.5px;flex-wrap:wrap}
+  .links a{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent}
+  .links a:hover{color:var(--accent-ink);border-bottom-color:currentColor}
+  .links .ol{color:var(--teal)}
+
+  /* ---------- empty / more ---------- */
+  .empty{
+    text-align:center;padding:56px 18px;border:1px dashed var(--line);border-radius:var(--radius);
+    background:var(--surface);color:var(--muted);
+  }
+  .empty .icon{font-size:34px;display:block;margin-bottom:10px}
+  .empty h3{margin:0 0 8px;color:var(--ink);font-size:17px}
+  .empty p{margin:0 auto;max-width:520px;font-size:13.5px;line-height:1.6}
+  .empty code{background:var(--surface-2);padding:2px 6px;border-radius:6px;font-size:12.5px}
+  .more{display:flex;justify-content:center;margin:22px 0 40px}
+  .more .btn{padding:12px 22px;border-radius:999px}
+
+  /* ---------- selection dock ---------- */
+  .dock{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;transform:translateY(110%);
+    transition:transform .2s ease;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(31,26,21,.92);backdrop-filter:blur(10px);color:#fff;
+  }
+  @media (prefers-color-scheme: dark){.dock{background:rgba(10,8,6,.94)}}
+  .dock.show{transform:translateY(0)}
+  .dock-in{max-width:var(--max);margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .dock .count{font-size:13px;font-weight:800;margin-right:auto}
+  .dock .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18);color:#fff}
+  .dock .btn:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.35)}
+  .dock .btn.ghost{background:transparent;color:#e8ded2;border-color:transparent;font-weight:600}
+  body.has-dock{padding-bottom:84px}
+
+  /* ---------- modal ---------- */
+  .modal{
+    position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
+    padding:16px;background:rgba(20,16,12,.55);backdrop-filter:blur(3px);
+  }
+  .modal.open{display:flex}
+  .modal-card{
+    width:100%;max-width:660px;max-height:86vh;overflow:auto;background:var(--surface);
+    border-radius:20px;border:1px solid var(--line);padding:22px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.35);
+  }
+  .modal-close{
+    position:sticky;top:0;display:block;margin-left:auto;margin-bottom:-34px;
+    border:0;background:var(--surface-2);color:var(--muted);
+    width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;z-index:2;
+  }
+  .modal-close:hover{color:var(--ink)}
+  .m-head{display:flex;gap:16px;align-items:flex-start}
+  .m-cover{width:120px;flex:none;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--surface-2)}
+  .m-cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .m-title{margin:0 0 4px;font-size:20px;line-height:1.3;letter-spacing:-.01em}
+  .m-author{font-size:13px;color:var(--muted)}
+  .m-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .m-sec{margin-top:18px}
+  .m-sec h4{margin:0 0 8px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .m-sec p{margin:0;font-size:13.5px;color:var(--ink);line-height:1.7}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:11.5px;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+  .m-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .m-links a{
+    font-size:13px;font-weight:700;text-decoration:none;padding:9px 12px;border-radius:10px;
+    background:var(--surface-2);color:var(--ink);
+  }
+  .m-links a:hover{background:var(--accent-soft);color:var(--accent-ink)}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);z-index:120;
+    background:#1f1a15;color:#fff;font-size:13px;font-weight:600;padding:11px 18px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:opacity .18s ease, transform .18s ease;max-width:90vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  button:focus-visible, select:focus-visible, a:focus-visible, [tabindex]:focus-visible{
+    outline:2px solid var(--accent);outline-offset:2px;border-radius:8px;
+  }
+
+  footer{border-top:1px solid var(--line);margin-top:10px;padding:24px 0 40px;color:var(--muted);font-size:12px}
+  footer p{margin:4px 0}
+  footer code{background:var(--surface-2);padding:1px 5px;border-radius:5px}
+
+  @media (max-width:720px){
+    .wrap{padding:0 14px}
+    .hero .wrap{padding-top:22px}
+    .selects{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .toolbar{align-items:flex-start}
+    .actions{width:100%}
+    .actions .btn{flex:1;justify-content:center}
+    .stat strong{font-size:15px}
+    .m-head{gap:12px}
+    .m-cover{width:92px}
+  }
+  @media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">오민수 님의 독서 대시보드</p>
+    <h1>📚 유아·청소년 인기도서</h1>
+    <p class="sub">나이와 장르로 골라 보는 해외 인기도서. 표지를 누르면 상세 정보가 열리고, 원하는 목록은 CSV·클립보드·JSON으로 바로 내보낼 수 있습니다.</p>
+    <div class="stats" id="stats"></div>
+    <div class="sources" id="sources"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel" aria-label="검색과 필터">
+    <div class="searchrow">
+      <div class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="제목·저자·주제어·ISBN으로 검색" autocomplete="off" aria-label="검색어">
+        <button class="clear-q" id="clearQ" type="button" aria-label="검색어 지우기">×</button>
+      </div>
+      <button class="reset" id="resetFilters" type="button">초기화</button>
+    </div>
+    <div class="selects">
+      <div class="field">
+        <label for="age">연령대</label>
+        <select id="age"></select>
+      </div>
+      <div class="field">
+        <label for="genre">장르</label>
+        <select id="genre"></select>
+      </div>
+      <div class="field">
+        <label for="origin">구분</label>
+        <select id="origin"></select>
+      </div>
+      <div class="field">
+        <label for="sort">정렬</label>
+        <select id="sort">
+          <option value="popularity">인기순</option>
+          <option value="rating">평점순</option>
+          <option value="year">출간연도순</option>
+          <option value="title">제목순</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="result-meta" id="resultMeta" aria-live="polite"></div>
+    <div class="actions">
+      <button class="btn primary" id="btnCsv" type="button">⬇ CSV (엑셀)</button>
+      <button class="btn" id="btnCopy" type="button">📋 클립보드 복사</button>
+      <button class="btn" id="btnJson" type="button">⬇ JSON</button>
+    </div>
+  </div>
+  <p class="hint" id="exportHint">내보내기는 지금 필터에 맞는 전체 목록 기준입니다. 책을 체크하면 선택한 책만 내보냅니다.</p>
+
+  <ul class="grid" id="grid" aria-label="도서 목록"></ul>
+
+  <div class="empty" id="empty" hidden>
+    <span class="icon" id="emptyIcon">🔍</span>
+    <h3 id="emptyTitle">조건에 맞는 책이 없습니다</h3>
+    <p id="emptyDesc">검색어를 지우거나 다른 연령대·장르를 골라 보세요.</p>
+  </div>
+
+  <div class="more" id="moreWrap" hidden>
+    <button class="btn" id="btnMore" type="button">더 보기</button>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>데이터 출처</b> · 해외 도서 Open Library (openlibrary.org) 실시간 수집 · 국내 도서는 도서관 정보나루, 베스트셀러는 NYT Books 연결 시 자동 보강</p>
+    <p id="footGen"></p>
+    <p>표지 이미지는 Open Library Covers API를 사용하며, 링크는 교보문고·예스24 검색 결과로 연결됩니다. 가격·재고는 각 서점에서 확인하세요.</p>
+  </div>
+</footer>
+
+<div class="dock" id="dock" aria-live="polite">
+  <div class="dock-in">
+    <span class="count" id="dockCount">0권 선택</span>
+    <button class="btn" id="dockCsv" type="button">⬇ CSV</button>
+    <button class="btn" id="dockCopy" type="button">📋 복사</button>
+    <button class="btn" id="dockJson" type="button">⬇ JSON</button>
+    <button class="btn ghost" id="dockClear" type="button">선택 해제</button>
+  </div>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal-card" id="modalCard">
+    <button class="modal-close" id="modalClose" type="button" aria-label="닫기">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var FALLBACK_AGES = [
+    {key:'all', label:'전체'}, {key:'baby', label:'영유아(0~5세)', short:'영유아'},
+    {key:'toddler', label:'유아(6~7세)', short:'유아'},
+    {key:'elem_low', label:'초등 저학년(8~9세)', short:'초등 저학년'},
+    {key:'elem_mid', label:'초등 중학년(10~11세)', short:'초등 중학년'},
+    {key:'elem_high', label:'초등 고학년(12~13세)', short:'초등 고학년'},
+    {key:'middle', label:'중등(14~16세)', short:'중등'},
+    {key:'high', label:'고등(17~19세)', short:'고등'}
+  ];
+  var FALLBACK_GENRES = [
+    {key:'all', label:'전체'}, {key:'literature', label:'문학·동화'}, {key:'picture', label:'그림책'},
+    {key:'science', label:'과학·자연'}, {key:'history', label:'역사·사회'},
+    {key:'math', label:'수학·논리'}, {key:'english', label:'영어·어학'}, {key:'arts', label:'예술·만화'}
+  ];
+  var FALLBACK_ORIGINS = [
+    {key:'all', label:'전체'}, {key:'domestic', label:'🇰🇷 국내'}, {key:'overseas', label:'🌎 해외'}
+  ];
+
+  var PAGE = 60;
+  var state = { q:'', age:'all', genre:'all', origin:'all', sort:'popularity', selected:{}, limit:PAGE };
+  var AGE = {}, GENRE = {};
+  var DATA = null;
+  var view = [];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var grid = $('grid');
+
+  document.addEventListener('DOMContentLoaded', function () {
+    loadData().then(boot).catch(function (err) {
+      console.error(err);
+      showEmpty('데이터를 불러오지 못했습니다',
+        'data/books.json 을 읽을 수 없습니다. 폴더에서 <code>python3 scripts/serve.py</code> 를 실행한 뒤 http://localhost:8000 으로 열어 주세요.');
+    });
+  });
+
+  /* ---------------- data ---------------- */
+  function loadData() {
+    return fetch('data/books.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .catch(function () {
+        if (window.BOOKS_DATA) return window.BOOKS_DATA;   // 이미 읽힌 경우
+        return loadScript('data/books.js').then(function () {  // file:// 로 열었을 때
+          if (!window.BOOKS_DATA) throw new Error('no data');
+          return window.BOOKS_DATA;
+        });
+      });
+  }
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { reject(new Error('script load failed')); };
+      (document.head || document.body).appendChild(s);
+    });
+  }
+
+  function boot(data) {
+    DATA = data;
+    var ages = (data.ages && data.ages.length ? data.ages : FALLBACK_AGES.slice(1));
+    var genres = (data.genres && data.genres.length ? data.genres : FALLBACK_GENRES.slice(1));
+    var origins = (data.origins && data.origins.length ? data.origins : FALLBACK_ORIGINS.slice(1));
+
+    ages.forEach(function (a) { AGE[a.key] = a; });
+    genres.forEach(function (g) { GENRE[g.key] = g; });
+
+    fillSelect($('age'), [{key:'all', label:'전체 연령'}] .concat(ages));
+    fillSelect($('genre'), [{key:'all', label:'전체 장르'}].concat(genres));
+    fillSelect($('origin'), [{key:'all', label:'전체 구분'}].concat(origins));
+
+    renderStats(data);
+    bindEvents();
+
+    readUrl();
+    $('age').value = state.age;
+    $('genre').value = state.genre;
+    $('origin').value = state.origin;
+    $('sort').value = state.sort;
+    $('q').value = state.q;
+    $('clearQ').classList.toggle('show', !!state.q);
+
+    apply();
+  }
+
+  function fillSelect(el, items) {
+    el.innerHTML = '';
+    items.forEach(function (it) {
+      var o = document.createElement('option');
+      o.value = it.key;
+      o.textContent = it.label;
+      el.appendChild(o);
+    });
+  }
+
+  function renderStats(data) {
+    var total = data.total || (data.books ? data.books.length : 0);
+    var s = data.sources || {};
+    var overseas = s.overseas_count != null ? s.overseas_count : total;
+    var domestic = s.domestic_count != null ? s.domestic_count : 0;
+    var gen = (data.generated_at_label || (data.generated_at || '').slice(0, 10) || '—');
+
+    $('stats').innerHTML =
+      stat(total, '권 수집') +
+      stat((data.ages || []).length || 7, '연령대') +
+      stat((data.genres || []).length || 7, '장르') +
+      stat(gen, '데이터 기준');
+
+    var chips = [];
+    chips.push(srcChip('Open Library', (s.openlibrary && s.openlibrary.books) || overseas, true, false));
+    chips.push(srcChip('도서관 정보나루', domestic, domestic > 0, true));
+    chips.push(srcChip('NYT Books', (s.nyt && s.nyt.books) || 0, !!(s.nyt && s.nyt.enabled), false));
+    $('sources').innerHTML = chips.join('');
+
+    var domesticChip = $('sources').querySelector('[data-origin="domestic"]');
+    if (domesticChip) {
+      var showDomestic = function () {
+        state.origin = 'domestic';
+        $('origin').value = 'domestic';
+        apply();
+      };
+      domesticChip.addEventListener('click', showDomestic);
+      domesticChip.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showDomestic(); }
+      });
+    }
+    $('footGen').textContent = '마지막 수집: ' + gen + ' · 총 ' + total + '권 (해외 ' + overseas + '권 · 국내 ' + domestic + '권)';
+  }
+
+  function stat(v, label) {
+    return '<div class="stat"><strong>' + esc(v) + '</strong><span>' + esc(label) + '</span></div>';
+  }
+  function srcChip(name, count, on, link) {
+    return '<span class="src ' + (on ? '' : 'off ') + (link ? 'link' : '') + '"' +
+      (link ? ' data-origin="domestic" role="button" tabindex="0" title="국내 도서만 보기"' : '') + '>' +
+      '<span class="dot"></span><b>' + esc(name) + '</b> ' + esc(count) + '권' +
+      (on ? '' : ' · 미연결') + '</span>';
+  }
+
+  /* ---------------- state ---------------- */
+  function readUrl() {
+    var p = new URLSearchParams(window.location.search);
+    if (p.get('age') && (p.get('age') === 'all' || AGE[p.get('age')])) state.age = p.get('age');
+    if (p.get('genre') && (p.get('genre') === 'all' || GENRE[p.get('genre')])) state.genre = p.get('genre');
+    if (p.get('origin')) state.origin = p.get('origin');
+    if (p.get('sort')) state.sort = p.get('sort');
+    if (p.get('q')) state.q = p.get('q');
+  }
+  function writeUrl() {
+    var p = new URLSearchParams();
+    if (state.age !== 'all') p.set('age', state.age);
+    if (state.genre !== 'all') p.set('genre', state.genre);
+    if (state.origin !== 'all') p.set('origin', state.origin);
+    if (state.sort !== 'popularity') p.set('sort', state.sort);
+    if (state.q) p.set('q', state.q);
+    var qs = p.toString();
+    try { history.replaceState(null, '', qs ? '?' + qs : window.location.pathname); } catch (e) {}
+  }
+
+  function bindEvents() {
+    var debounce;
+    $('q').addEventListener('input', function (e) {
+      state.q = e.target.value.trim();
+      $('clearQ').classList.toggle('show', !!e.target.value);
+      clearTimeout(debounce);
+      debounce = setTimeout(apply, 140);
+    });
+    $('clearQ').addEventListener('click', function () {
+      $('q').value = ''; state.q = ''; $('clearQ').classList.remove('show'); apply(); $('q').focus();
+    });
+    $('age').addEventListener('change', function (e) { state.age = e.target.value; apply(); });
+    $('genre').addEventListener('change', function (e) { state.genre = e.target.value; apply(); });
+    $('origin').addEventListener('change', function (e) { state.origin = e.target.value; apply(); });
+    $('sort').addEventListener('change', function (e) { state.sort = e.target.value; apply(); });
+    $('resetFilters').addEventListener('click', function () {
+      state.q = ''; state.age = 'all'; state.genre = 'all'; state.origin = 'all'; state.sort = 'popularity';
+      $('q').value = ''; $('clearQ').classList.remove('show');
+      $('age').value = 'all'; $('genre').value = 'all'; $('origin').value = 'all'; $('sort').value = 'popularity';
+      apply();
+    });
+
+    $('btnMore').addEventListener('click', function () {
+      state.limit += PAGE;
+      renderGrid();
+    });
+
+    $('btnCsv').addEventListener('click', function () { exportCsv(currentList()); });
+    $('btnCopy').addEventListener('click', function () { copyList(currentList()); });
+    $('btnJson').addEventListener('click', function () { exportJson(currentList()); });
+    $('dockCsv').addEventListener('click', function () { exportCsv(selectedBooks()); });
+    $('dockCopy').addEventListener('click', function () { copyList(selectedBooks()); });
+    $('dockJson').addEventListener('click', function () { exportJson(selectedBooks()); });
+    $('dockClear').addEventListener('click', clearSelection);
+
+    grid.addEventListener('click', function (e) {
+      var pick = e.target.closest('.pick');
+      var card = e.target.closest('.card');
+      if (!card) return;
+      if (pick) return;                       // 체크박스는 change 이벤트가 처리
+      if (e.target.closest('a')) return;      // 링크는 그대로 이동
+      openModal(card.getAttribute('data-id'));
+    });
+    grid.addEventListener('change', function (e) {
+      if (!e.target.classList.contains('pick-input')) return;
+      var card = e.target.closest('.card');
+      toggleSelect(card.getAttribute('data-id'), e.target.checked);
+    });
+    grid.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var card = e.target.closest('.card');
+      if (card && !e.target.closest('a') && !e.target.closest('.pick')) {
+        e.preventDefault();
+        openModal(card.getAttribute('data-id'));
+      }
+    });
+
+    $('modalClose').addEventListener('click', closeModal);
+    $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) closeModal(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+  }
+
+  /* ---------------- filtering ---------------- */
+  function matches(b) {
+    if (state.age !== 'all' && (b.ages || []).indexOf(state.age) < 0) return false;
+    if (state.genre !== 'all' && (b.genres || []).indexOf(state.genre) < 0) return false;
+    if (state.origin !== 'all' && b.origin !== state.origin) return false;
+    if (!state.q) return true;
+    var hay = (b.title + ' ' + b.author + ' ' + (b.subjects || []).join(' ') + ' ' + (b.isbn || '')).toLowerCase();
+    return state.q.toLowerCase().split(/\s+/).every(function (w) { return hay.indexOf(w) > -1; });
+  }
+
+  function sortList(list) {
+    var arr = list.slice();
+    if (state.sort === 'rating') {
+      arr.sort(function (a, b) {
+        var ra = a.rating == null ? -1 : a.rating, rb = b.rating == null ? -1 : b.rating;
+        return rb - ra || (b.rating_count || 0) - (a.rating_count || 0) || b.popularity - a.popularity;
+      });
+    } else if (state.sort === 'year') {
+      arr.sort(function (a, b) { return (b.year || 0) - (a.year || 0) || b.popularity - a.popularity; });
+    } else if (state.sort === 'title') {
+      arr.sort(function (a, b) { return String(a.title).localeCompare(String(b.title), 'ko'); });
+    } else {
+      arr.sort(function (a, b) { return b.popularity - a.popularity; });
+    }
+    return arr;
+  }
+
+  function apply() {
+    if (!DATA) return;
+    state.limit = PAGE;
+    view = sortList(DATA.books.filter(matches));
+    writeUrl();
+    renderMeta();
+    renderGrid();
+    updateDock();
+    updateExportHint();
+  }
+
+  /* ---------------- render ---------------- */
+  function renderMeta() {
+    var parts = [];
+    parts.push('<b>' + view.length + '</b>권');
+    var chips = [];
+    if (state.age !== 'all') chips.push(labelOf(AGE, state.age));
+    if (state.genre !== 'all') chips.push(labelOf(GENRE, state.genre));
+    if (state.origin !== 'all') chips.push(state.origin === 'domestic' ? '🇰🇷 국내' : '🌎 해외');
+    if (state.q) chips.push('“' + state.q + '”');
+    if (chips.length) parts.push('· ' + chips.join(' · '));
+    if (Object.keys(state.selected).length) {
+      parts.push('· <span style="color:var(--accent-ink);font-weight:700">' + Object.keys(state.selected).length + '권 선택됨</span>');
+    }
+    $('resultMeta').innerHTML = parts.join(' ');
+  }
+
+  function renderGrid() {
+    var list = view.slice(0, state.limit);
+    var html = list.map(cardHtml).join('');
+    grid.innerHTML = html;
+
+    if (!view.length) {
+      showEmptyForFilters();
+    } else {
+      $('empty').hidden = true;
+      grid.hidden = false;
+    }
+    $('moreWrap').hidden = view.length <= state.limit;
+    $('btnMore').textContent = '더 보기 (' + Math.max(0, view.length - state.limit) + '권)';
+  }
+
+  function cardHtml(b, i) {
+    var rank = i + 1;
+    var cover = b.cover_url
+      ? '<img src="' + esc(b.cover_url) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">'
+        + '<span class="ph" style="display:none">' + esc((b.title || '?').slice(0, 1)) + '<small>표지 없음</small></span>'
+      : '<span class="ph">' + esc((b.title || '?').slice(0, 1)) + '<small>표지 없음</small></span>';
+
+    var rate = b.rating
+      ? '<span class="rate">★ ' + b.rating.toFixed(1) + '</span><span>(' + (b.rating_count || 0) + ')</span>'
+      : '<span>평점 없음</span>';
+
+    var tags = '';
+    var ageKey = (b.ages || [])[0];
+    if (ageKey && AGE[ageKey]) tags += '<span class="tag age">' + esc(AGE[ageKey].short || AGE[ageKey].label) + '</span>';
+    (b.genres || []).slice(0, 2).forEach(function (g) {
+      if (GENRE[g]) tags += '<span class="tag genre">' + esc(GENRE[g].label) + '</span>';
+    });
+    if (b.nyt_rank) tags += '<span class="tag nyt">NYT ' + b.nyt_rank + '위</span>';
+
+    var links = '<a href="' + esc(b.kyobo_url) + '" target="_blank" rel="noopener">교보문고</a>' +
+      '<a href="' + esc(b.yes24_url) + '" target="_blank" rel="noopener">예스24</a>';
+    if (b.openlibrary_url) links += '<a class="ol" href="' + esc(b.openlibrary_url) + '" target="_blank" rel="noopener">Open Library</a>';
+
+    var checked = state.selected[b.id] ? ' checked' : '';
+    var selClass = state.selected[b.id] ? ' selected' : '';
+
+    return '<li class="card' + selClass + '" data-id="' + esc(b.id) + '" tabindex="0">' +
+      '<span class="rank">' + rank + '</span>' +
+      '<label class="pick" title="내보낼 목록에 담기"><input type="checkbox" class="pick-input" aria-label="' + esc(b.title) + ' 선택"' + checked + '></label>' +
+      '<span class="cover">' + cover + '</span>' +
+      '<div class="body">' +
+        '<h3 class="title">' + esc(b.title) + '</h3>' +
+        '<p class="author">' + esc(b.author) + '</p>' +
+        '<div class="meta"><span>' + (b.year || '연도 미상') + '</span>' + rate + '</div>' +
+        '<div class="tags">' + tags + '</div>' +
+        '<div class="links">' + links + '</div>' +
+      '</div>' +
+    '</li>';
+  }
+
+  function showEmptyForFilters() {
+    var isDomestic = state.origin === 'domestic';
+    if (isDomestic) {
+      var note = (DATA.sources && DATA.sources.data4library && DATA.sources.data4library.note) ||
+        '도서관 정보나루 API 키를 연결하면 국내 인기대출도서가 자동으로 채워집니다.';
+      showEmpty('🇰🇷 국내 도서는 아직 비어 있어요', esc(note) +
+        '<br><br><code>DATA4LIBRARY_API_KEY=발급받은키 python3 scripts/fetch_books.py</code><br>를 실행하면 국내 탭이 채워집니다. 구조와 필터는 그대로 작동합니다.');
+    } else {
+      showEmpty('조건에 맞는 책이 없습니다',
+        '검색어를 지우거나 다른 연령대·장르를 골라 보세요. 이 연령대에 아직 수집된 책이 적을 수 있습니다.');
+    }
+  }
+
+  function showEmpty(title, desc) {
+    $('emptyIcon').textContent = title.indexOf('국내') > -1 ? '🇰🇷' : '🔍';
+    $('emptyTitle').textContent = title;
+    $('emptyDesc').innerHTML = desc;
+    $('empty').hidden = false;
+    grid.hidden = true;
+    $('moreWrap').hidden = true;
+  }
+
+  function labelOf(map, key) {
+    return map[key] ? (map[key].short && map[key].key !== 'all' ? map[key].label : map[key].label) : key;
+  }
+
+  /* ---------------- selection ---------------- */
+  function toggleSelect(id, on) {
+    if (on) state.selected[id] = true; else delete state.selected[id];
+    var card = grid.querySelector('[data-id="' + cssEscape(id) + '"]');
+    if (card) card.classList.toggle('selected', !!on);
+    updateDock();
+    renderMeta();
+    updateExportHint();
+  }
+  function clearSelection() {
+    state.selected = {};
+    Array.prototype.forEach.call(grid.querySelectorAll('.pick-input'), function (el) { el.checked = false; });
+    Array.prototype.forEach.call(grid.querySelectorAll('.card.selected'), function (el) { el.classList.remove('selected'); });
+    updateDock(); renderMeta(); updateExportHint();
+  }
+  function updateDock() {
+    var n = Object.keys(state.selected).length;
+    $('dockCount').textContent = n + '권 선택';
+    $('dock').classList.toggle('show', n > 0);
+    document.body.classList.toggle('has-dock', n > 0);
+  }
+  function updateExportHint() {
+    var n = Object.keys(state.selected).length;
+    $('exportHint').textContent = n
+      ? '체크한 ' + n + '권만 내보냅니다. 체크를 풀면 필터에 맞는 전체 목록이 대상이 됩니다.'
+      : '내보내기는 지금 필터에 맞는 전체 목록 기준입니다. 책을 체크하면 선택한 책만 내보냅니다.';
+  }
+
+  /* ---------------- export ---------------- */
+  function currentList() {
+    var n = Object.keys(state.selected).length;
+    return n ? selectedBooks() : view;
+  }
+  function selectedBooks() {
+    return DATA.books.filter(function (b) { return state.selected[b.id]; });
+  }
+
+  function baseName() {
+    var d = new Date();
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var date = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+    var bits = [date];
+    if (state.age !== 'all' && AGE[state.age]) bits.push(AGE[state.age].short);
+    if (state.genre !== 'all' && GENRE[state.genre]) bits.push(GENRE[state.genre].label.replace(/[·\/\\:*?"<>|]/g, ''));
+    if (Object.keys(state.selected).length) bits.push('선택' + Object.keys(state.selected).length + '권');
+    return '인기도서_' + bits.join('_');
+  }
+
+  function headings() {
+    return ['순위', '제목', '저자', '출간연도', '연령대', '장르', '구분', '평점', '평가수', 'ISBN', '표지URL', 'OpenLibrary', '교보문고', '예스24'];
+  }
+
+  function rowFor(b, i) {
+    return [
+      i + 1,
+      b.title,
+      b.author,
+      b.year || '',
+      (b.ages || []).map(function (a) { return AGE[a] ? AGE[a].label : a; }).join(' / '),
+      (b.genres || []).map(function (g) { return GENRE[g] ? GENRE[g].label : g; }).join(' / '),
+      b.origin === 'domestic' ? '국내' : '해외',
+      b.rating == null ? '' : b.rating.toFixed(2),
+      b.rating_count || '',
+      b.isbn || '',
+      b.cover_url || '',
+      b.openlibrary_url || '',
+      b.kyobo_url || '',
+      b.yes24_url || ''
+    ];
+  }
+
+  function exportCsv(list) {
+    if (!list.length) return toast('내보낼 책이 없습니다');
+    var lines = [headings().map(csvCell).join(',')];
+    list.forEach(function (b, i) { lines.push(rowFor(b, i).map(csvCell).join(',')); });
+    var csv = '\uFEFF' + lines.join('\r\n');
+    download(baseName() + '.csv', csv, 'text/csv;charset=utf-8;', false);
+    toast(list.length + '권을 CSV로 저장했습니다 (엑셀에서 바로 열립니다)');
+  }
+
+  function exportJson(list) {
+    if (!list.length) return toast('내보낼 책이 없습니다');
+    var out = {
+      exported_at: new Date().toISOString(),
+      filters: { age: state.age, genre: state.genre, origin: state.origin, query: state.q, sort: state.sort },
+      count: list.length,
+      books: list.map(function (b, i) {
+        var r = rowFor(b, i);
+        return {
+          rank: r[0], title: r[1], author: r[2], year: b.year || null,
+          ages: b.ages || [], age_labels: r[4].split(' / '),
+          genres: b.genres || [], genre_labels: r[5].split(' / '),
+          origin: b.origin, rating: b.rating, rating_count: b.rating_count || 0,
+          isbn: b.isbn || '', cover_url: b.cover_url || '',
+          openlibrary_url: b.openlibrary_url || '', kyobo_url: b.kyobo_url || '', yes24_url: b.yes24_url || ''
+        };
+      })
+    };
+    download(baseName() + '.json', JSON.stringify(out, null, 2), 'application/json;charset=utf-8;', false);
+    toast(list.length + '권을 JSON으로 저장했습니다');
+  }
+
+  function copyList(list) {
+    if (!list.length) return toast('복사할 책이 없습니다');
+    var head = '📚 유아·청소년 인기도서';
+    var bits = [];
+    if (state.age !== 'all' && AGE[state.age]) bits.push(AGE[state.age].label);
+    if (state.genre !== 'all' && GENRE[state.genre]) bits.push(GENRE[state.genre].label);
+    if (state.origin !== 'all') bits.push(state.origin === 'domestic' ? '국내' : '해외');
+    if (bits.length) head += ' · ' + bits.join(' · ');
+    head += ' (' + list.length + '권)';
+
+    var lines = [head, ''];
+    list.forEach(function (b, i) {
+      var meta = [];
+      if (b.author) meta.push(b.author);
+      if (b.year) meta.push(b.year + '년');
+      if (b.rating) meta.push('★' + b.rating.toFixed(1));
+      lines.push((i + 1) + '. ' + b.title + (meta.length ? ' — ' + meta.join(' · ') : ''));
+      var link = b.openlibrary_url || b.kyobo_url;
+      if (link) lines.push('   ' + link);
+    });
+    var text = lines.join('\n');
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () {
+        toast(list.length + '권을 클립보드에 복사했습니다 (카톡·노션에 붙여넣기)');
+      }).catch(function () { fallbackCopy(text, list.length); });
+    } else {
+      fallbackCopy(text, list.length);
+    }
+  }
+
+  function fallbackCopy(text, n) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    toast(ok ? n + '권을 클립보드에 복사했습니다' : '복사가 차단되었습니다. CSV로 저장해 주세요');
+  }
+
+  function csvCell(v) {
+    var s = v == null ? '' : String(v);
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function download(filename, text, mime, bom) {
+    var parts = bom ? ['\uFEFF', text] : [text];
+    var blob = new Blob(parts, { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+
+  /* ---------------- modal ---------------- */
+  function openModal(id) {
+    var b = DATA.books.filter(function (x) { return x.id === id; })[0];
+    if (!b) return;
+    var cover = b.cover_url
+      ? '<img src="' + esc(b.cover_url.replace(/-M\.jpg$/, '-L.jpg')) + '" alt="" onerror="this.src=\'' + esc(b.cover_url) + '\'">'
+      : '<div style="display:flex;height:100%;align-items:center;justify-content:center;color:var(--muted)">표지 없음</div>';
+
+    var tags = '';
+    (b.ages || []).forEach(function (a) { if (AGE[a]) tags += '<span class="tag age">' + esc(AGE[a].label) + '</span>'; });
+    (b.genres || []).forEach(function (g) { if (GENRE[g]) tags += '<span class="tag genre">' + esc(GENRE[g].label) + '</span>'; });
+    if (b.nyt_rank) tags += '<span class="tag nyt">NYT ' + b.nyt_rank + '위 · ' + (b.nyt_weeks_on_list || 0) + '주</span>';
+
+    var subjects = (b.subjects || []).slice(0, 10).map(function (s) { return '<span class="chip">' + esc(s) + '</span>'; }).join('');
+    var desc = b.description ? '<div class="m-sec"><h4>소개</h4><p>' + esc(b.description) + '</p></div>' : '';
+
+    var metaBits = [];
+    if (b.year) metaBits.push(b.year + '년');
+    if (b.rating) metaBits.push('★ ' + b.rating.toFixed(1) + ' (' + (b.rating_count || 0) + '명)');
+    if (b.publisher) metaBits.push(b.publisher);
+    if (b.isbn) metaBits.push('ISBN ' + b.isbn);
+
+    var links = '<a href="' + esc(b.kyobo_url) + '" target="_blank" rel="noopener">교보문고에서 찾기</a>' +
+      '<a href="' + esc(b.yes24_url) + '" target="_blank" rel="noopener">예스24에서 찾기</a>';
+    if (b.openlibrary_url) links += '<a href="' + esc(b.openlibrary_url) + '" target="_blank" rel="noopener">Open Library 원문</a>';
+
+    $('modalBody').innerHTML =
+      '<div class="m-head">' +
+        '<div class="m-cover">' + cover + '</div>' +
+        '<div style="min-width:0">' +
+          '<h2 class="m-title" id="mTitle">' + esc(b.title) + '</h2>' +
+          '<div class="m-author">' + esc(b.author) + '</div>' +
+          '<div class="m-tags">' + tags + '</div>' +
+          '<div class="m-sec" style="margin-top:10px"><p style="font-size:12.5px;color:var(--muted)">' + esc(metaBits.join(' · ')) + '</p></div>' +
+        '</div>' +
+      '</div>' +
+      desc +
+      (subjects ? '<div class="m-sec"><h4>주제어</h4><div class="chips">' + subjects + '</div></div>' : '') +
+      '<div class="m-links">' + links + '</div>';
+
+    $('modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    $('modal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  /* ---------------- misc ---------------- */
+  var toastTimer;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function cssEscape(s) {
+    return String(s).replace(/(["\\])/g, '\\$1');
+  }
+
+  /* 자동 점검(scripts/verify_ui.py)용 연결고리. 화면 동작에는 영향이 없습니다. */
+  window.__BOOKS_DASHBOARD__ = {
+    state: state,
+    matches: matches,
+    sortList: sortList,
+    csvCell: csvCell,
+    rowFor: rowFor,
+    labelOf: labelOf,
+    boot: boot,
+    apply: apply,
+    setData: function (data, ages, genres) {
+      DATA = data;
+      (ages || data.ages || []).forEach(function (a) { AGE[a.key] = a; });
+      (genres || data.genres || []).forEach(function (g) { GENRE[g.key] = g; });
+    },
+    selectedBooks: selectedBooks
+  };
+})();
+</script>
+</body>
+</html>

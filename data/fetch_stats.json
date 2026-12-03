@@ -1,0 +1,722 @@
+{
+  "generated_at": "2026-12-04T00:56:20+09:00",
+  "queries": [
+    {
+      "age": "baby",
+      "genre": "picture",
+      "q": "subject:\"board books\"",
+      "found": 45,
+      "new": 13,
+      "dropped": 32
+    },
+    {
+      "age": "baby",
+      "genre": "picture",
+      "q": "subject:\"picture books\" AND subject:\"stories in rhyme\"",
+      "found": 40,
+      "new": 24,
+      "dropped": 14
+    },
+    {
+      "age": "baby",
+      "genre": "literature",
+      "q": "subject:\"picture books\" AND subject:\"juvenile fiction\"",
+      "found": 40,
+      "new": 22,
+      "dropped": 14
+    },
+    {
+      "age": "baby",
+      "genre": "science",
+      "q": "subject:\"animals\" AND subject:\"picture books\"",
+      "found": 30,
+      "new": 12,
+      "dropped": 8
+    },
+    {
+      "age": "baby",
+      "genre": "math",
+      "q": "subject:\"counting\" AND subject:\"picture books\"",
+      "found": 25,
+      "new": 6,
+      "dropped": 13
+    },
+    {
+      "age": "baby",
+      "genre": "english",
+      "q": "subject:\"alphabet\" AND subject:\"picture books\"",
+      "found": 25,
+      "new": 11,
+      "dropped": 13
+    },
+    {
+      "age": "baby",
+      "genre": "arts",
+      "q": "subject:\"art\" AND subject:\"picture books\"",
+      "found": 20,
+      "new": 3,
+      "dropped": 16
+    },
+    {
+      "age": "baby",
+      "genre": "history",
+      "q": "subject:\"social life and customs\" AND subject:\"picture books\"",
+      "found": 20,
+      "new": 7,
+      "dropped": 13
+    },
+    {
+      "age": "toddler",
+      "genre": "picture",
+      "q": "subject:\"picture books\" AND first_publish_year:[1995 TO 2026]",
+      "found": 45,
+      "new": 12,
+      "dropped": 17
+    },
+    {
+      "age": "toddler",
+      "genre": "literature",
+      "q": "subject:\"children's stories\" AND subject:\"picture books\"",
+      "found": 35,
+      "new": 16,
+      "dropped": 9
+    },
+    {
+      "age": "toddler",
+      "genre": "science",
+      "q": "subject:\"nature\" AND subject:\"juvenile literature\"",
+      "found": 30,
+      "new": 11,
+      "dropped": 19
+    },
+    {
+      "age": "toddler",
+      "genre": "history",
+      "q": "subject:\"history\" AND subject:\"juvenile literature\"",
+      "found": 25,
+      "new": 2,
+      "dropped": 22
+    },
+    {
+      "age": "toddler",
+      "genre": "math",
+      "q": "subject:\"counting\" AND subject:\"juvenile\"",
+      "found": 25,
+      "new": 11,
+      "dropped": 13
+    },
+    {
+      "age": "toddler",
+      "genre": "english",
+      "q": "subject:\"alphabet\" AND subject:\"juvenile\"",
+      "found": 25,
+      "new": 8,
+      "dropped": 16
+    },
+    {
+      "age": "toddler",
+      "genre": "arts",
+      "q": "subject:\"drawing\" AND subject:\"juvenile\"",
+      "found": 20,
+      "new": 5,
+      "dropped": 15
+    },
+    {
+      "age": "elem_low",
+      "genre": "literature",
+      "q": "subject:\"juvenile fiction\" AND first_publish_year:[2000 TO 2026]",
+      "found": 45,
+      "new": 21,
+      "dropped": 21
+    },
+    {
+      "age": "elem_low",
+      "genre": "picture",
+      "q": "subject:\"picture books\" AND subject:\"juvenile fiction\"",
+      "found": 35,
+      "new": 1,
+      "dropped": 12
+    },
+    {
+      "age": "elem_low",
+      "genre": "science",
+      "q": "subject:\"science\" AND subject:\"juvenile literature\"",
+      "found": 35,
+      "new": 8,
+      "dropped": 26
+    },
+    {
+      "age": "elem_low",
+      "genre": "history",
+      "q": "subject:\"history\" AND subject:\"juvenile literature\"",
+      "found": 30,
+      "new": 2,
+      "dropped": 25
+    },
+    {
+      "age": "elem_low",
+      "genre": "math",
+      "q": "subject:\"mathematics\" AND subject:\"juvenile literature\"",
+      "found": 25,
+      "new": 7,
+      "dropped": 18
+    },
+    {
+      "age": "elem_low",
+      "genre": "english",
+      "q": "subject:\"english language\" AND subject:\"juvenile literature\"",
+      "found": 25,
+      "new": 3,
+      "dropped": 18
+    },
+    {
+      "age": "elem_low",
+      "genre": "arts",
+      "q": "subject:\"graphic novels\" AND subject:\"juvenile fiction\"",
+      "found": 25,
+      "new": 4,
+      "dropped": 19
+    },
+    {
+      "age": "elem_mid",
+      "genre": "literature",
+      "q": "subject:\"juvenile fiction\" AND first_publish_year:[2005 TO 2026]",
+      "found": 45,
+      "new": 23,
+      "dropped": 6
+    },
+    {
+      "age": "elem_mid",
+      "genre": "science",
+      "q": "subject:\"science\" AND subject:\"juvenile nonfiction\"",
+      "found": 35,
+      "new": 0,
+      "dropped": 34
+    },
+    {
+      "age": "elem_mid",
+      "genre": "history",
+      "q": "subject:\"history\" AND subject:\"juvenile nonfiction\"",
+      "found": 30,
+      "new": 1,
+      "dropped": 29
+    },
+    {
+      "age": "elem_mid",
+      "genre": "math",
+      "q": "subject:\"mathematics\" AND subject:\"juvenile nonfiction\"",
+      "found": 25,
+      "new": 0,
+      "dropped": 25
+    },
+    {
+      "age": "elem_mid",
+      "genre": "english",
+      "q": "subject:\"english language\" AND subject:\"juvenile\"",
+      "found": 25,
+      "new": 2,
+      "dropped": 17
+    },
+    {
+      "age": "elem_mid",
+      "genre": "arts",
+      "q": "subject:\"comic books, strips\" AND subject:\"juvenile fiction\"",
+      "found": 25,
+      "new": 11,
+      "dropped": 9
+    },
+    {
+      "age": "elem_high",
+      "genre": "literature",
+      "q": "subject:\"children's fiction\" AND first_publish_year:[2008 TO 2026]",
+      "found": 40,
+      "new": 10,
+      "dropped": 3
+    },
+    {
+      "age": "elem_high",
+      "genre": "literature",
+      "q": "subject:\"juvenile fiction\" AND subject:\"adventure and adventurers\"",
+      "found": 30,
+      "new": 15,
+      "dropped": 7
+    },
+    {
+      "age": "elem_high",
+      "genre": "science",
+      "q": "subject:\"science\" AND subject:\"juvenile nonfiction\" AND first_publish_year:[2000 TO 2026]",
+      "found": 30,
+      "new": 0,
+      "dropped": 29
+    },
+    {
+      "age": "elem_high",
+      "genre": "history",
+      "q": "subject:\"history\" AND subject:\"juvenile nonfiction\" AND first_publish_year:[2000 TO 2026]",
+      "found": 30,
+      "new": 0,
+      "dropped": 29
+    },
+    {
+      "age": "elem_high",
+      "genre": "math",
+      "q": "subject:\"mathematics\" AND subject:\"juvenile\"",
+      "found": 25,
+      "new": 0,
+      "dropped": 18
+    },
+    {
+      "age": "elem_high",
+      "genre": "english",
+      "q": "subject:\"english language\" AND subject:\"juvenile\"",
+      "found": 25,
+      "new": 0,
+      "dropped": 17
+    },
+    {
+      "age": "elem_high",
+      "genre": "arts",
+      "q": "subject:\"graphic novels\" AND subject:\"juvenile fiction\"",
+      "found": 25,
+      "new": 1,
+      "dropped": 12
+    },
+    {
+      "age": "middle",
+      "genre": "literature",
+      "q": "subject:\"young adult fiction\" AND first_publish_year:[2012 TO 2026]",
+      "found": 45,
+      "new": 19,
+      "dropped": 15
+    },
+    {
+      "age": "middle",
+      "genre": "science",
+      "q": "subject:\"science\" AND subject:\"young adult\"",
+      "found": 25,
+      "new": 14,
+      "dropped": 2
+    },
+    {
+      "age": "middle",
+      "genre": "history",
+      "q": "subject:\"history\" AND subject:\"young adult\"",
+      "found": 25,
+      "new": 5,
+      "dropped": 15
+    },
+    {
+      "age": "middle",
+      "genre": "math",
+      "q": "subject:\"mathematics\" AND subject:\"young adult\"",
+      "found": 20,
+      "new": 3,
+      "dropped": 17
+    },
+    {
+      "age": "middle",
+      "genre": "english",
+      "q": "subject:\"english language\" AND subject:\"young adult\"",
+      "found": 20,
+      "new": 3,
+      "dropped": 17
+    },
+    {
+      "age": "middle",
+      "genre": "arts",
+      "q": "subject:\"graphic novels\" AND subject:\"young adult\"",
+      "found": 25,
+      "new": 3,
+      "dropped": 10
+    },
+    {
+      "age": "high",
+      "genre": "literature",
+      "q": "subject:\"young adult fiction\" AND first_publish_year:[2016 TO 2026]",
+      "found": 45,
+      "new": 3,
+      "dropped": 20
+    },
+    {
+      "age": "high",
+      "genre": "science",
+      "q": "subject:\"science\" AND subject:\"young adult nonfiction\"",
+      "found": 17,
+      "new": 11,
+      "dropped": 6
+    },
+    {
+      "age": "high",
+      "genre": "history",
+      "q": "subject:\"history\" AND subject:\"young adult nonfiction\"",
+      "found": 25,
+      "new": 14,
+      "dropped": 9
+    },
+    {
+      "age": "high",
+      "genre": "math",
+      "q": "subject:\"mathematics\" AND subject:\"young adult\"",
+      "found": 20,
+      "new": 0,
+      "dropped": 17
+    },
+    {
+      "age": "high",
+      "genre": "english",
+      "q": "subject:\"english language\" AND subject:\"young adult\"",
+      "found": 20,
+      "new": 0,
+      "dropped": 17
+    },
+    {
+      "age": "high",
+      "genre": "arts",
+      "q": "subject:\"graphic novels\" AND subject:\"young adult\"",
+      "found": 25,
+      "new": 0,
+      "dropped": 10
+    },
+    {
+      "age": "elem_mid",
+      "genre": "literature",
+      "q": "subject:\"newbery medal\"",
+      "found": 30,
+      "new": 14,
+      "dropped": 12
+    },
+    {
+      "age": "elem_high",
+      "genre": "literature",
+      "q": "subject:\"newbery medal\"",
+      "found": 30,
+      "new": 0,
+      "dropped": 12
+    },
+    {
+      "age": "baby",
+      "genre": "picture",
+      "q": "subject:\"caldecott medal\"",
+      "found": 30,
+      "new": 17,
+      "dropped": 11
+    },
+    {
+      "age": "toddler",
+      "genre": "picture",
+      "q": "subject:\"caldecott medal\"",
+      "found": 30,
+      "new": 0,
+      "dropped": 11
+    },
+    {
+      "age": "middle",
+      "genre": "literature",
+      "q": "subject:\"carnegie medal\"",
+      "found": 6,
+      "new": 3,
+      "dropped": 3
+    },
+    {
+      "age": "baby",
+      "genre": "science",
+      "q": "subject:\"animals\" AND subject:\"board books\"",
+      "found": 25,
+      "new": 7,
+      "dropped": 15
+    },
+    {
+      "age": "baby",
+      "genre": "math",
+      "q": "subject:\"counting\" AND subject:\"board books\"",
+      "found": 20,
+      "new": 4,
+      "dropped": 14
+    },
+    {
+      "age": "toddler",
+      "genre": "history",
+      "q": "subject:\"history\" AND subject:\"picture books\"",
+      "found": 25,
+      "new": 5,
+      "dropped": 17
+    },
+    {
+      "age": "toddler",
+      "genre": "science",
+      "q": "subject:\"animals\" AND subject:\"picture books\"",
+      "found": 25,
+      "new": 0,
+      "dropped": 6
+    },
+    {
+      "age": "elem_low",
+      "genre": "science",
+      "q": "subject:\"juvenile nonfiction\" AND subject:\"science & nature\"",
+      "found": 30,
+      "new": 25,
+      "dropped": 4
+    },
+    {
+      "age": "elem_low",
+      "genre": "history",
+      "q": "subject:\"juvenile nonfiction\" AND subject:\"history\"",
+      "found": 30,
+      "new": 21,
+      "dropped": 7
+    },
+    {
+      "age": "elem_low",
+      "genre": "math",
+      "q": "subject:\"counting\" AND subject:\"juvenile\"",
+      "found": 25,
+      "new": 20,
+      "dropped": 2
+    },
+    {
+      "age": "elem_low",
+      "genre": "english",
+      "q": "subject:\"alphabet\" AND subject:\"juvenile\"",
+      "found": 25,
+      "new": 16,
+      "dropped": 4
+    },
+    {
+      "age": "elem_low",
+      "genre": "arts",
+      "q": "subject:\"drawing\" AND subject:\"juvenile\"",
+      "found": 25,
+      "new": 13,
+      "dropped": 12
+    },
+    {
+      "age": "elem_mid",
+      "genre": "science",
+      "q": "subject:\"juvenile nonfiction\" AND subject:\"science & nature\"",
+      "found": 30,
+      "new": 2,
+      "dropped": 2
+    },
+    {
+      "age": "elem_mid",
+      "genre": "history",
+      "q": "subject:\"juvenile nonfiction\" AND subject:\"history\"",
+      "found": 30,
+      "new": 1,
+      "dropped": 6
+    },
+    {
+      "age": "elem_mid",
+      "genre": "math",
+      "q": "subject:\"mathematical recreations\" AND subject:\"juvenile\"",
+      "found": 25,
+      "new": 20,
+      "dropped": 5
+    },
+    {
+      "age": "elem_mid",
+      "genre": "math",
+      "q": "subject:\"fractions\" AND subject:\"juvenile\"",
+      "found": 20,
+      "new": 17,
+      "dropped": 3
+    },
+    {
+      "age": "elem_mid",
+      "genre": "english",
+      "q": "subject:\"alphabet\" AND subject:\"juvenile\"",
+      "found": 20,
+      "new": 0,
+      "dropped": 3
+    },
+    {
+      "age": "elem_mid",
+      "genre": "arts",
+      "q": "subject:\"drawing\" AND subject:\"juvenile\"",
+      "found": 25,
+      "new": 1,
+      "dropped": 11
+    },
+    {
+      "age": "elem_high",
+      "genre": "science",
+      "q": "subject:\"juvenile nonfiction\" AND subject:\"science & nature\"",
+      "found": 30,
+      "new": 0,
+      "dropped": 2
+    },
+    {
+      "age": "elem_high",
+      "genre": "history",
+      "q": "subject:\"juvenile nonfiction\" AND subject:\"history\"",
+      "found": 30,
+      "new": 0,
+      "dropped": 6
+    },
+    {
+      "age": "elem_high",
+      "genre": "math",
+      "q": "subject:\"mathematical recreations\" AND subject:\"juvenile\"",
+      "found": 25,
+      "new": 0,
+      "dropped": 5
+    },
+    {
+      "age": "elem_high",
+      "genre": "arts",
+      "q": "subject:\"drawing\" AND subject:\"juvenile\"",
+      "found": 20,
+      "new": 0,
+      "dropped": 11
+    },
+    {
+      "age": "middle",
+      "genre": "science",
+      "q": "subject:\"young adult nonfiction\" AND subject:\"science\"",
+      "found": 17,
+      "new": 0,
+      "dropped": 6
+    },
+    {
+      "age": "middle",
+      "genre": "history",
+      "q": "subject:\"young adult nonfiction\" AND subject:\"history\"",
+      "found": 30,
+      "new": 8,
+      "dropped": 8
+    },
+    {
+      "age": "middle",
+      "genre": "math",
+      "q": "subject:\"mathematical recreations\" AND subject:\"young adult\"",
+      "found": 0,
+      "new": 0,
+      "dropped": 0
+    },
+    {
+      "age": "middle",
+      "genre": "english",
+      "q": "subject:\"young adult nonfiction\" AND subject:\"language arts\"",
+      "found": 4,
+      "new": 1,
+      "dropped": 2
+    },
+    {
+      "age": "middle",
+      "genre": "arts",
+      "q": "subject:\"young adult nonfiction\" AND subject:\"art\"",
+      "found": 10,
+      "new": 2,
+      "dropped": 6
+    },
+    {
+      "age": "high",
+      "genre": "science",
+      "q": "subject:\"young adult nonfiction\" AND subject:\"science\"",
+      "found": 17,
+      "new": 0,
+      "dropped": 6
+    },
+    {
+      "age": "high",
+      "genre": "history",
+      "q": "subject:\"young adult nonfiction\" AND subject:\"history\"",
+      "found": 30,
+      "new": 0,
+      "dropped": 8
+    },
+    {
+      "age": "high",
+      "genre": "math",
+      "q": "subject:\"mathematical recreations\" AND subject:\"young adult\"",
+      "found": 0,
+      "new": 0,
+      "dropped": 0
+    },
+    {
+      "age": "high",
+      "genre": "english",
+      "q": "subject:\"young adult nonfiction\" AND subject:\"language arts\"",
+      "found": 4,
+      "new": 0,
+      "dropped": 2
+    },
+    {
+      "age": "high",
+      "genre": "arts",
+      "q": "subject:\"young adult nonfiction\" AND subject:\"art\"",
+      "found": 10,
+      "new": 0,
+      "dropped": 6
+    }
+  ],
+  "counts": {
+    "by_age": {
+      "elem_high": 173,
+      "middle": 106,
+      "high": 80,
+      "elem_mid": 193,
+      "elem_low": 170,
+      "baby": 128,
+      "toddler": 126
+    },
+    "by_genre": {
+      "literature": 179,
+      "picture": 178,
+      "arts": 26,
+      "english": 28,
+      "history": 64,
+      "math": 63,
+      "science": 57
+    },
+    "by_age_genre": {
+      "elem_high/literature": 88,
+      "middle/literature": 68,
+      "high/literature": 44,
+      "elem_mid/literature": 78,
+      "elem_low/literature": 43,
+      "baby/picture": 115,
+      "toddler/picture": 74,
+      "elem_low/picture": 55,
+      "middle/arts": 9,
+      "high/arts": 9,
+      "elem_mid/picture": 22,
+      "elem_low/english": 14,
+      "elem_mid/english": 13,
+      "middle/history": 28,
+      "high/history": 26,
+      "toddler/history": 7,
+      "elem_low/history": 20,
+      "elem_low/math": 14,
+      "toddler/science": 12,
+      "elem_low/science": 31,
+      "elem_mid/science": 26,
+      "elem_high/science": 26,
+      "elem_high/picture": 8,
+      "elem_low/arts": 6,
+      "elem_mid/arts": 10,
+      "elem_high/arts": 4,
+      "toddler/literature": 12,
+      "baby/literature": 8,
+      "elem_mid/history": 23,
+      "elem_high/history": 23,
+      "middle/science": 7,
+      "high/science": 7,
+      "elem_high/english": 5,
+      "elem_mid/math": 35,
+      "elem_high/math": 26,
+      "toddler/arts": 7,
+      "baby/english": 3,
+      "toddler/english": 11,
+      "baby/history": 9,
+      "baby/science": 8,
+      "middle/english": 4,
+      "high/english": 4,
+      "middle/math": 2,
+      "high/math": 2,
+      "baby/arts": 4,
+      "toddler/math": 7,
+      "baby/math": 5
+    }
+  }
+}
