@@ -701,8 +701,15 @@
 
     var tags = '';
     if (b.origin === 'domestic') tags += '<span class="tag dom">🇰🇷 국내</span>';
-    var ageKey = (b.ages || [])[0];
-    if (ageKey && AGE[ageKey]) tags += '<span class="tag age">' + esc(AGE[ageKey].short || AGE[ageKey].label) + '</span>';
+    var ages = b.ages || [];
+    if (ages.length >= 5) {
+      tags += '<span class="tag age">전 연령대</span>';
+    } else if (ages.length > 1 && AGE[ages[0]] && AGE[ages[ages.length - 1]]) {
+      var a0 = AGE[ages[0]], a1 = AGE[ages[ages.length - 1]];
+      tags += '<span class="tag age">' + esc((a0.short || a0.label) + '~' + (a1.short || a1.label)) + '</span>';
+    } else if (ages[0] && AGE[ages[0]]) {
+      tags += '<span class="tag age">' + esc(AGE[ages[0]].short || AGE[ages[0]].label) + '</span>';
+    }
     (b.genres || []).slice(0, 2).forEach(function (g) {
       if (GENRE[g]) tags += '<span class="tag genre">' + esc(GENRE[g].label) + '</span>';
     });
