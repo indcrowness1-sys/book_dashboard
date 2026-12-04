@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>📚 유아·청소년 인기도서 대시보드</title>
-<meta name="description" content="나이와 장르로 골라 보는 유아·청소년 인기도서. 검색, 필터, CSV·클립보드·JSON 내보내기 지원.">
+<title>📚 유아·청소년 인기도서 대시보드 v2</title>
+<meta name="description" content="정보나루(국내 대출)·Open Library(해외)·NYT 주간 베스트셀러를 출처별로 나눠 보고, ISBN-13 서지 정보로 확인하고 CSV·JSON으로 내보내는 유아·청소년 인기도서 대시보드.">
 <style>
   :root{
     --bg:#faf7f2;
@@ -18,6 +18,10 @@
     --accent-soft:#fdf1e3;
     --teal:#0f766e;
     --teal-soft:#e6f4f2;
+    --blue:#1d4ed8;
+    --blue-soft:#e8effd;
+    --red:#b91c1c;
+    --red-soft:#fdeeee;
     --star:#d97706;
     --shadow:0 1px 2px rgba(31,26,21,.05), 0 10px 28px rgba(31,26,21,.06);
     --radius:16px;
@@ -25,17 +29,12 @@
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#14110e;
-      --surface:#1c1916;
-      --surface-2:#26211c;
-      --ink:#f4ede3;
-      --muted:#a99c8c;
-      --line:#332c25;
-      --accent:#f0a35e;
-      --accent-ink:#ffc48c;
-      --accent-soft:#2b2117;
-      --teal:#5ec9bd;
-      --teal-soft:#132724;
+      --bg:#14110e; --surface:#1c1916; --surface-2:#26211c;
+      --ink:#f4ede3; --muted:#a99c8c; --line:#332c25;
+      --accent:#f0a35e; --accent-ink:#ffc48c; --accent-soft:#2b2117;
+      --teal:#5ec9bd; --teal-soft:#132724;
+      --blue:#93b4ff; --blue-soft:#16233d;
+      --red:#fca5a5; --red-soft:#3a1616;
       --star:#f5b04c;
       --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 30px rgba(0,0,0,.35);
     }
@@ -45,7 +44,7 @@
   html{-webkit-text-size-adjust:100%}
   body{
     margin:0;background:var(--bg);color:var(--ink);
-    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif,"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji";
     line-height:1.5;word-break:keep-all;
   }
   a{color:inherit}
@@ -54,56 +53,48 @@
 
   /* ---------- header ---------- */
   .hero{
-    position:relative;overflow:hidden;
+    position:relative;overflow:hidden;border-bottom:1px solid var(--line);
     background:
       radial-gradient(900px 380px at 10% -20%, rgba(180,83,9,.13), transparent 60%),
       radial-gradient(700px 320px at 95% 0%, rgba(15,118,110,.10), transparent 55%),
       var(--bg);
-    border-bottom:1px solid var(--line);
   }
   .hero .wrap{padding-top:30px;padding-bottom:22px}
-  .eyebrow{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--accent-ink)}
+  .eyebrow{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--accent-ink);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pill-v2{background:var(--accent);color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;letter-spacing:.04em}
   h1{margin:0;font-size:clamp(24px,4.2vw,38px);line-height:1.18;letter-spacing:-.02em}
-  .sub{margin:10px 0 0;color:var(--muted);font-size:14px;max-width:640px}
+  .sub{margin:10px 0 0;color:var(--muted);font-size:14px;max-width:680px}
+  .sub b{color:var(--ink);font-weight:700}
   .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-  .stat{
-    background:var(--surface);border:1px solid var(--line);border-radius:12px;
-    padding:8px 12px;display:flex;align-items:baseline;gap:6px;box-shadow:var(--shadow);
-  }
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;align-items:baseline;gap:6px;box-shadow:var(--shadow)}
   .stat strong{font-size:17px;letter-spacing:-.01em}
   .stat span{font-size:12px;color:var(--muted)}
   .sources{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .src{
-    display:inline-flex;align-items:center;gap:6px;font-size:12px;
-    border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--surface);
-    color:var(--muted);cursor:default;
-  }
+  .src{display:inline-flex;align-items:center;gap:6px;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--surface);color:var(--muted)}
   .src b{color:var(--ink);font-weight:700}
   .src .dot{width:7px;height:7px;border-radius:50%;background:var(--teal)}
-  .src.off .dot{background:#b9aa97}
-  .src.link{cursor:pointer}
-  .src.link:hover{border-color:var(--accent)}
+  .src .note{color:var(--muted);font-size:11px}
+
+  /* ---------- source tabs ---------- */
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 14px;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+  .tab{
+    flex:1 1 150px;display:flex;align-items:center;justify-content:center;gap:7px;
+    border:0;background:transparent;border-radius:10px;padding:10px 12px;cursor:pointer;
+    font-size:13.5px;font-weight:700;color:var(--muted);transition:background .15s ease,color .15s ease;
+  }
+  .tab:hover{background:var(--surface-2);color:var(--ink)}
+  .tab[aria-selected="true"]{background:var(--accent);color:#fff}
+  .tab .n{font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+  .tab[aria-selected="true"] .n{background:rgba(255,255,255,.22);color:#fff}
 
   /* ---------- filters ---------- */
-  .panel{
-    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-    box-shadow:var(--shadow);padding:14px;margin:18px 0;
-  }
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin:0 0 18px}
   .searchrow{display:flex;gap:10px;align-items:center}
-  .search{
-    position:relative;flex:1;min-width:0;
-  }
+  .search{position:relative;flex:1;min-width:0}
   .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.5}
-  .search input{
-    width:100%;padding:12px 40px 12px 40px;border-radius:12px;border:1px solid var(--line);
-    background:var(--bg);outline:none;font-size:15px;
-  }
+  .search input{width:100%;padding:12px 40px 12px 40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);outline:none;font-size:15px}
   .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-  .clear-q{
-    position:absolute;right:8px;top:50%;transform:translateY(-50%);
-    border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:18px;
-    width:28px;height:28px;border-radius:50%;display:none;
-  }
+  .clear-q{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:18px;width:28px;height:28px;border-radius:50%;display:none}
   .clear-q:hover{background:var(--surface-2)}
   .clear-q.show{display:block}
   .selects{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -116,105 +107,96 @@
     background-repeat:no-repeat;background-position:right 11px center;
   }
   .field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-  .reset{
-    border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;
-    cursor:pointer;font-size:13px;color:var(--muted);white-space:nowrap;
-  }
+  .reset{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;cursor:pointer;font-size:13px;color:var(--muted);white-space:nowrap}
   .reset:hover{border-color:var(--accent);color:var(--accent-ink)}
+  .panel-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+  .enrich-note{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:flex-start;line-height:1.5}
+  .enrich-note b{color:var(--ink)}
+  .ghost-btn{border:1px solid var(--line);background:transparent;border-radius:9px;padding:6px 10px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
+  .ghost-btn:hover{border-color:var(--accent);color:var(--accent-ink)}
+
+  /* ---------- data status ---------- */
+  .status{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+  .status h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .status-scroll{overflow-x:auto}
+  table.status-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px}
+  .status-table th,.status-table td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  .status-table th{font-size:11px;color:var(--muted);font-weight:700;white-space:nowrap}
+  .status-table td b{font-weight:700}
+  .status-table code{background:var(--surface-2);border-radius:5px;padding:1px 5px;font-size:11.5px}
+  .state{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:11.5px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .state.on{background:var(--teal-soft);color:var(--teal)}
+  .status-note{margin:12px 0 0;font-size:12px;color:var(--muted);line-height:1.6}
+  .cov-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .cov-chip{display:inline-flex;align-items:baseline;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:11.5px;color:var(--muted)}
+  .cov-chip b{color:var(--ink);font-size:12px}
 
   /* ---------- action bar ---------- */
-  .toolbar{
-    display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
-    margin:6px 0 12px;
-  }
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 12px}
   .result-meta{font-size:13px;color:var(--muted)}
   .result-meta b{color:var(--ink);font-size:15px}
   .actions{display:flex;gap:8px;flex-wrap:wrap}
-  .btn{
-    display:inline-flex;align-items:center;gap:6px;border-radius:10px;border:1px solid var(--line);
-    background:var(--surface);padding:9px 13px;font-size:13px;font-weight:700;cursor:pointer;
-    transition:transform .06s ease, border-color .15s ease, background .15s ease;
-  }
+  .btn{display:inline-flex;align-items:center;gap:6px;border-radius:10px;border:1px solid var(--line);background:var(--surface);padding:9px 13px;font-size:13px;font-weight:700;cursor:pointer;transition:transform .06s ease,border-color .15s ease,background .15s ease}
   .btn:hover{border-color:var(--accent)}
   .btn:active{transform:translateY(1px)}
   .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
   .btn.primary:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
-  .btn.teal{background:var(--teal-soft);border-color:transparent;color:var(--teal)}
   .btn:disabled{opacity:.45;cursor:not-allowed}
-  .hint{font-size:12px;color:var(--muted)}
+  .hint{font-size:12px;color:var(--muted);margin:0 0 14px}
 
   /* ---------- grid ---------- */
-  .grid{
-    list-style:none;margin:0;padding:0;
-    display:grid;gap:16px;
-    grid-template-columns:repeat(auto-fill,minmax(172px,1fr));
-  }
-  .card{
-    position:relative;display:flex;flex-direction:column;background:var(--surface);
-    border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);
-    cursor:pointer;transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease;
-  }
+  .grid{list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(178px,1fr))}
+  .card{position:relative;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease}
   .card:hover{transform:translateY(-2px);border-color:#d8c8b4;box-shadow:0 3px 6px rgba(31,26,21,.06),0 16px 34px rgba(31,26,21,.10)}
   .card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   .card.selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft),var(--shadow)}
   .cover{position:relative;aspect-ratio:2/3;background:linear-gradient(140deg,#eadfce,#d9c8b1);overflow:hidden;display:block}
   @media (prefers-color-scheme: dark){.cover{background:linear-gradient(140deg,#2a241d,#3a3027)}}
   .cover img{width:100%;height:100%;object-fit:cover;display:block}
-  .cover .ph{
-    position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;
-    color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25);font-weight:800;font-size:26px;letter-spacing:.02em;
-    background:linear-gradient(140deg,#c99b64,#a9773f);
-  }
+  .cover img.fit{object-fit:contain;background:var(--surface-2)}
+  .cover .ph{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25);font-weight:800;font-size:26px;background:linear-gradient(140deg,#c99b64,#a9773f)}
   .cover .ph small{font-size:11px;font-weight:600;opacity:.85}
-  .rank{
-    position:absolute;left:8px;top:8px;z-index:2;
-    background:rgba(20,16,12,.72);color:#fff;font-size:12px;font-weight:800;
-    border-radius:999px;padding:3px 9px;backdrop-filter:blur(4px);
-  }
-  .pick{
-    position:absolute;right:8px;top:8px;z-index:3;display:flex;align-items:center;justify-content:center;
-    width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.92);
-    box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer;
-  }
+  .rank{position:absolute;left:8px;top:8px;z-index:2;background:rgba(20,16,12,.72);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;backdrop-filter:blur(4px)}
+  .src-badge{position:absolute;left:8px;bottom:8px;z-index:2;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(255,253,249,.94);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+  @media (prefers-color-scheme: dark){.src-badge{background:rgba(28,25,22,.92)}}
+  .src-badge.d4l{color:var(--teal)}
+  .src-badge.ol{color:var(--blue)}
+  .src-badge.nyt{color:var(--red)}
+  .pick{position:absolute;right:8px;top:8px;z-index:3;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer}
   @media (prefers-color-scheme: dark){.pick{background:rgba(28,25,22,.9)}}
   .pick input{width:17px;height:17px;accent-color:var(--accent);cursor:pointer;margin:0}
   .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:5px;flex:1}
-  .title{margin:0;font-size:14px;line-height:1.35;font-weight:800;letter-spacing:-.01em;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .title{margin:0;font-size:14px;line-height:1.35;font-weight:800;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .author{margin:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .meta{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:11.5px;color:var(--muted)}
+  .meta .pub{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .meta .rate{color:var(--star);font-weight:700}
   .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
   .tag{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
   .tag.age{background:var(--accent-soft);color:var(--accent-ink)}
   .tag.genre{background:var(--teal-soft);color:var(--teal)}
-  .tag.nyt{background:#fdeeee;color:#b91c1c}
-  @media (prefers-color-scheme: dark){.tag.nyt{background:#3a1616;color:#fca5a5}}
-  .tag.dom{background:#e8effd;color:#1d4ed8}
-  @media (prefers-color-scheme: dark){.tag.dom{background:#16233d;color:#93b4ff}}
+  .tag.lang{background:var(--blue-soft);color:var(--blue)}
+  .tag.nyt{background:var(--red-soft);color:var(--red)}
+  .isbnline{margin:2px 0 0;font-size:10.5px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .isbnline b{font-weight:700;color:#9a8d7d}
+  .emoji{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol",sans-serif;font-style:normal;font-weight:400;letter-spacing:0}
+  .desc{margin:2px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .links{display:flex;gap:10px;margin-top:auto;padding-top:6px;font-size:11.5px;flex-wrap:wrap}
   .links a{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent}
   .links a:hover{color:var(--accent-ink);border-bottom-color:currentColor}
   .links .ol{color:var(--teal)}
 
   /* ---------- empty / more ---------- */
-  .empty{
-    text-align:center;padding:56px 18px;border:1px dashed var(--line);border-radius:var(--radius);
-    background:var(--surface);color:var(--muted);
-  }
+  .empty{text-align:center;padding:56px 18px;border:1px dashed var(--line);border-radius:var(--radius);background:var(--surface);color:var(--muted)}
   .empty .icon{font-size:34px;display:block;margin-bottom:10px}
   .empty h3{margin:0 0 8px;color:var(--ink);font-size:17px}
   .empty p{margin:0 auto;max-width:520px;font-size:13.5px;line-height:1.6}
   .empty code{background:var(--surface-2);padding:2px 6px;border-radius:6px;font-size:12.5px}
-  .more{display:flex;justify-content:center;margin:22px 0 40px}
+  .more{display:flex;justify-content:center;margin:22px 0 30px}
   .more .btn{padding:12px 22px;border-radius:999px}
 
   /* ---------- selection dock ---------- */
-  .dock{
-    position:fixed;left:0;right:0;bottom:0;z-index:60;transform:translateY(110%);
-    transition:transform .2s ease;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
-    background:rgba(31,26,21,.92);backdrop-filter:blur(10px);color:#fff;
-  }
+  .dock{position:fixed;left:0;right:0;bottom:0;z-index:60;transform:translateY(110%);transition:transform .2s ease;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(31,26,21,.92);backdrop-filter:blur(10px);color:#fff}
   @media (prefers-color-scheme: dark){.dock{background:rgba(10,8,6,.94)}}
   .dock.show{transform:translateY(0)}
   .dock-in{max-width:var(--max);margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -225,52 +207,44 @@
   body.has-dock{padding-bottom:84px}
 
   /* ---------- modal ---------- */
-  .modal{
-    position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
-    padding:16px;background:rgba(20,16,12,.55);backdrop-filter:blur(3px);
-  }
+  .modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(20,16,12,.55);backdrop-filter:blur(3px)}
   .modal.open{display:flex}
-  .modal-card{
-    width:100%;max-width:660px;max-height:86vh;overflow:auto;background:var(--surface);
-    border-radius:20px;border:1px solid var(--line);padding:22px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.35);
-  }
-  .modal-close{
-    position:sticky;top:0;display:block;margin-left:auto;margin-bottom:-34px;
-    border:0;background:var(--surface-2);color:var(--muted);
-    width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;z-index:2;
-  }
+  .modal-card{width:100%;max-width:700px;max-height:88vh;overflow:auto;background:var(--surface);border-radius:20px;border:1px solid var(--line);padding:22px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+  .modal-close{position:sticky;top:0;display:block;margin-left:auto;margin-bottom:-34px;border:0;background:var(--surface-2);color:var(--muted);width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;z-index:2}
   .modal-close:hover{color:var(--ink)}
   .m-head{display:flex;gap:16px;align-items:flex-start}
-  .m-cover{width:120px;flex:none;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--surface-2)}
+  .m-cover{width:124px;flex:none;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--surface-2)}
   .m-cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .m-cover img.fit{object-fit:contain;background:var(--surface-2)}
   .m-title{margin:0 0 4px;font-size:20px;line-height:1.3;letter-spacing:-.01em}
   .m-author{font-size:13px;color:var(--muted)}
   .m-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
-  .m-sec{margin-top:18px}
-  .m-sec h4{margin:0 0 8px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
-  .m-sec p{margin:0;font-size:13.5px;color:var(--ink);line-height:1.7}
+  .m-kpis{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+  .m-kpis b{color:var(--ink);font-weight:700}
+  .m-sec{margin-top:20px}
+  .m-sec h4{margin:0 0 8px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .m-sec p{margin:0;font-size:13.5px;color:var(--ink);line-height:1.72}
+  .m-sec p.empty-note{margin:0;font-size:12.5px;color:var(--muted);background:var(--surface-2);border-radius:9px;padding:10px 12px;line-height:1.6}
+  .biblio{display:grid;grid-template-columns:106px 1fr;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .biblio dt,.biblio dd{margin:0;padding:9px 12px;font-size:12.5px;border-bottom:1px solid var(--line)}
+  .biblio dt{background:var(--surface-2);color:var(--muted);font-weight:700}
+  .biblio dd{word-break:break-all}
+  .biblio dd.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .biblio dt:nth-last-of-type(1),.biblio dd:nth-last-of-type(1){border-bottom:0}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
   .chip{font-size:11.5px;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
-  .m-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-  .m-links a{
-    font-size:13px;font-weight:700;text-decoration:none;padding:9px 12px;border-radius:10px;
-    background:var(--surface-2);color:var(--ink);
-  }
+  .m-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .m-links a{font-size:13px;font-weight:700;text-decoration:none;padding:9px 12px;border-radius:10px;background:var(--surface-2);color:var(--ink)}
   .m-links a:hover{background:var(--accent-soft);color:var(--accent-ink)}
+  .m-src{font-size:11.5px;color:var(--muted);margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);line-height:1.6}
 
   /* ---------- toast ---------- */
-  .toast{
-    position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);z-index:120;
-    background:#1f1a15;color:#fff;font-size:13px;font-weight:600;padding:11px 18px;border-radius:999px;
-    opacity:0;pointer-events:none;transition:opacity .18s ease, transform .18s ease;max-width:90vw;text-align:center;
-  }
+  .toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);z-index:120;background:#1f1a15;color:#fff;font-size:13px;font-weight:600;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;max-width:90vw;text-align:center}
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
-  button:focus-visible, select:focus-visible, a:focus-visible, [tabindex]:focus-visible{
-    outline:2px solid var(--accent);outline-offset:2px;border-radius:8px;
-  }
+  button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
 
-  footer{border-top:1px solid var(--line);margin-top:10px;padding:24px 0 40px;color:var(--muted);font-size:12px}
+  footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:12px}
   footer p{margin:4px 0}
   footer code{background:var(--surface-2);padding:1px 5px;border-radius:5px}
 
@@ -278,6 +252,7 @@
     .wrap{padding:0 14px}
     .hero .wrap{padding-top:22px}
     .selects{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .field select{font-size:13px;padding-right:24px;background-position:right 9px center}
     .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
     .toolbar{align-items:flex-start}
     .actions{width:100%}
@@ -285,6 +260,8 @@
     .stat strong{font-size:15px}
     .m-head{gap:12px}
     .m-cover{width:92px}
+    .biblio{grid-template-columns:96px 1fr}
+    .tab{flex:1 1 44%}
   }
   @media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
 </style>
@@ -293,20 +270,27 @@
 
 <header class="hero">
   <div class="wrap">
-    <p class="eyebrow">오민수 님의 독서 대시보드</p>
+    <p class="eyebrow">오민수 님의 독서 대시보드 <span class="pill-v2">v2</span></p>
     <h1>📚 유아·청소년 인기도서</h1>
-    <p class="sub">나이와 장르로 골라 보는 국내·해외 인기도서. 국내는 공공도서관 대출 데이터(도서관 정보나루), 해외는 Open Library에서 모았습니다. 표지를 누르면 상세 정보가 열리고, 원하는 목록은 CSV·클립보드·JSON으로 바로 내보낼 수 있습니다.</p>
+    <p class="sub">
+      국내는 <b>도서관 정보나루</b>의 공공도서관 대출 기록, 해외는 <b>Open Library</b>, 그리고 이번 주
+      <b>NYT 어린이·청소년 베스트셀러</b>까지 출처별로 모았습니다. 책을 누르면 <b>ISBN-13 서지 정보</b>와
+      출처 링크를 한 화면에서 확인하고, 원하는 목록은 CSV·클립보드·JSON으로 바로 내보낼 수 있습니다.
+    </p>
     <div class="stats" id="stats"></div>
     <div class="sources" id="sources"></div>
   </div>
 </header>
 
 <main class="wrap">
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="출처 선택"></nav>
+
   <section class="panel" aria-label="검색과 필터">
     <div class="searchrow">
       <div class="search">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="제목·저자·주제어·ISBN으로 검색" autocomplete="off" aria-label="검색어">
+        <input id="q" type="search" placeholder="제목·저자·출판사·주제어·ISBN으로 검색" autocomplete="off" aria-label="검색어">
         <button class="clear-q" id="clearQ" type="button" aria-label="검색어 지우기">×</button>
       </div>
       <button class="reset" id="resetFilters" type="button">초기화</button>
@@ -321,8 +305,8 @@
         <select id="genre"></select>
       </div>
       <div class="field">
-        <label for="origin">구분</label>
-        <select id="origin"></select>
+        <label for="lang">언어</label>
+        <select id="lang" aria-label="언어 선택"></select>
       </div>
       <div class="field">
         <label for="sort">정렬</label>
@@ -334,6 +318,14 @@
         </select>
       </div>
     </div>
+    <div class="panel-foot">
+      <div class="enrich-note">
+        <span aria-hidden="true">ℹ️</span>
+        <span>카드를 누르면 <b>ISBN-13 서지 정보</b>와 <b>출처 링크</b>가 열립니다. 목록은 필터한 그대로 내보낼 수 있습니다.</span>
+      </div>
+      <button class="ghost-btn" id="toggleStatus" type="button" aria-expanded="false" aria-controls="statusPanel">출처 현황 보기</button>
+    </div>
+    <div class="status" id="statusPanel" hidden></div>
   </section>
 
   <div class="toolbar">
@@ -351,7 +343,7 @@
   <div class="empty" id="empty" hidden>
     <span class="icon" id="emptyIcon">🔍</span>
     <h3 id="emptyTitle">조건에 맞는 책이 없습니다</h3>
-    <p id="emptyDesc">검색어를 지우거나 다른 연령대·장르를 골라 보세요.</p>
+    <p id="emptyDesc">검색어를 지우거나 다른 연령대·장르·언어를 골라 보세요.</p>
   </div>
 
   <div class="more" id="moreWrap" hidden>
@@ -361,9 +353,9 @@
 
 <footer>
   <div class="wrap">
-    <p><b>데이터 출처</b> · 국내 도서 도서관 정보나루(data4library.kr) 공공도서관 인기대출도서(최근 1년) · 해외 도서 Open Library(openlibrary.org)</p>
+    <p><b>데이터 출처</b> · 국내 도서관 정보나루(data4library.kr) 공공도서관 인기대출도서(최근 1년) · 해외 Open Library(openlibrary.org) · NYT Best Sellers(nytimes.com/books/best-sellers)</p>
     <p id="footGen"></p>
-    <p>표지 이미지는 도서관 정보나루·Open Library가 제공하는 이미지를 쓰고, 링크는 도서관 정보나루 책 페이지와 교보문고·예스24 검색 결과로 연결됩니다. 가격·재고는 각 서점에서 확인하세요.</p>
+    <p>표지는 각 출처가 제공하는 이미지를 쓰고, 링크는 정보나루 책 페이지와 교보문고·예스24 검색 결과로 연결됩니다. 가격·재고는 각 서점에서 확인하세요.</p>
   </div>
 </footer>
 
@@ -386,12 +378,13 @@
 
 <div class="toast" id="toast" role="status"></div>
 
+<script src="data/books_v2.js"></script>
 <script>
 (function () {
   'use strict';
 
   var FALLBACK_AGES = [
-    {key:'all', label:'전체'}, {key:'baby', label:'영유아(0~5세)', short:'영유아'},
+    {key:'baby', label:'영유아(0~5세)', short:'영유아'},
     {key:'toddler', label:'유아(6~7세)', short:'유아'},
     {key:'elem_low', label:'초등 저학년(8~9세)', short:'초등 저학년'},
     {key:'elem_mid', label:'초등 중학년(10~11세)', short:'초등 중학년'},
@@ -400,16 +393,21 @@
     {key:'high', label:'고등(17~19세)', short:'고등'}
   ];
   var FALLBACK_GENRES = [
-    {key:'all', label:'전체'}, {key:'literature', label:'문학·동화'}, {key:'picture', label:'그림책'},
+    {key:'literature', label:'문학·동화'}, {key:'picture', label:'그림책'},
     {key:'science', label:'과학·자연'}, {key:'history', label:'역사·사회'},
     {key:'math', label:'수학·논리'}, {key:'english', label:'영어·어학'}, {key:'arts', label:'예술·만화'}
   ];
-  var FALLBACK_ORIGINS = [
-    {key:'all', label:'전체'}, {key:'domestic', label:'🇰🇷 국내'}, {key:'overseas', label:'🌎 해외'}
-  ];
+  var SOURCE_LABEL = {
+    data4library: {short:'정보나루', cls:'d4l', full:'도서관 정보나루'},
+    openlibrary: {short:'Open Library', cls:'ol', full:'Open Library'},
+    nyt: {short:'NYT', cls:'nyt', full:'NYT 베스트셀러'}
+  };
+
+  var LANG_LABEL = { ko:'한국어 책', en:'영어 책' };
+  var LANG_SHORT = { ko:'한국어', en:'영어' };
 
   var PAGE = 60;
-  var state = { q:'', age:'all', genre:'all', origin:'all', sort:'popularity', selected:{}, limit:PAGE };
+  var state = { q:'', age:'all', genre:'all', lang:'all', source:'all', sort:'popularity', selected:{}, limit:PAGE };
   var AGE = {}, GENRE = {};
   var DATA = null;
   var view = [];
@@ -421,20 +419,19 @@
     loadData().then(boot).catch(function (err) {
       console.error(err);
       showEmpty('데이터를 불러오지 못했습니다',
-        'data/books.json 을 읽을 수 없습니다. 폴더에서 <code>python3 scripts/serve.py</code> 를 실행한 뒤 http://localhost:8000 으로 열어 주세요.');
+        '이 파일은 데이터가 안에 들어 있는 단일 HTML이어야 합니다. <code>python3 scripts/build_preview.py</code>로 다시 만들어 주세요.');
     });
   });
 
   /* ---------------- data ---------------- */
   function loadData() {
-    return fetch('data/books.json', { cache: 'no-store' })
+    if (window.__BOOKS_DATA__) return Promise.resolve(window.__BOOKS_DATA__);
+    return fetch('data/books_v2.json', { cache:'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .catch(function () {
-        if (window.BOOKS_DATA) return window.BOOKS_DATA;   // 이미 읽힌 경우
-        return loadScript('data/books.js').then(function () {  // file:// 로 열었을 때
-          if (!window.BOOKS_DATA) throw new Error('no data');
-          return window.BOOKS_DATA;
-        });
+      .catch(function () { return loadScript('data/books_v2.js'); })
+      .then(function () {
+        if (!window.__BOOKS_DATA__) throw new Error('no data');
+        return window.__BOOKS_DATA__;
       });
   }
 
@@ -442,7 +439,7 @@
     return new Promise(function (resolve, reject) {
       var s = document.createElement('script');
       s.src = src;
-      s.onload = function () { resolve(); };
+      s.onload = resolve;
       s.onerror = function () { reject(new Error('script load failed')); };
       (document.head || document.body).appendChild(s);
     });
@@ -450,28 +447,28 @@
 
   function boot(data) {
     DATA = data;
-    var ages = (data.ages && data.ages.length ? data.ages : FALLBACK_AGES.slice(1));
-    var genres = (data.genres && data.genres.length ? data.genres : FALLBACK_GENRES.slice(1));
-    var origins = (data.origins && data.origins.length ? data.origins : FALLBACK_ORIGINS.slice(1));
-
+    var ages = (data.ages && data.ages.length ? data.ages : FALLBACK_AGES);
+    var genres = (data.genres && data.genres.length ? data.genres : FALLBACK_GENRES);
     ages.forEach(function (a) { AGE[a.key] = a; });
     genres.forEach(function (g) { GENRE[g.key] = g; });
 
-    fillSelect($('age'), [{key:'all', label:'전체 연령'}] .concat(ages));
+    fillSelect($('age'), [{key:'all', label:'전체 연령'}].concat(ages));
     fillSelect($('genre'), [{key:'all', label:'전체 장르'}].concat(genres));
-    fillSelect($('origin'), [{key:'all', label:'전체 구분'}].concat(origins));
+    fillSelect($('lang'), langOptions(data));
 
     renderStats(data);
+    renderTabs(data);
+    renderStatus(data);
     bindEvents();
 
     readUrl();
     $('age').value = state.age;
     $('genre').value = state.genre;
-    $('origin').value = state.origin;
+    $('lang').value = state.lang;
     $('sort').value = state.sort;
     $('q').value = state.q;
     $('clearQ').classList.toggle('show', !!state.q);
-
+    setTab(state.source, true);
     apply();
   }
 
@@ -485,68 +482,156 @@
     });
   }
 
-  function renderStats(data) {
-    var total = data.total || (data.books ? data.books.length : 0);
-    var s = data.sources || {};
-    var overseas = s.overseas_count != null ? s.overseas_count : total;
-    var domestic = s.domestic_count != null ? s.domestic_count : 0;
-    var gen = (data.generated_at_label || (data.generated_at || '').slice(0, 10) || '—');
-
-    $('stats').innerHTML =
-      stat(total, '권 수집') +
-      stat(domestic, '🇰🇷 국내') +
-      stat(overseas, '🌎 해외') +
-      stat(gen, '데이터 기준');
-
-    var chips = [];
-    chips.push(srcChip('Open Library', (s.openlibrary && s.openlibrary.books) || overseas, true, false));
-    chips.push(srcChip('도서관 정보나루', domestic, domestic > 0, true));
-    chips.push(srcChip('NYT Books', (s.nyt && s.nyt.books) || 0, !!(s.nyt && s.nyt.enabled), false));
-    $('sources').innerHTML = chips.join('');
-
-    var domesticChip = $('sources').querySelector('[data-origin="domestic"]');
-    if (domesticChip) {
-      var showDomestic = function () {
-        state.origin = 'domestic';
-        $('origin').value = 'domestic';
-        apply();
-      };
-      domesticChip.addEventListener('click', showDomestic);
-      domesticChip.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showDomestic(); }
-      });
-    }
-    $('footGen').textContent = '마지막 수집: ' + gen + ' · 총 ' + total + '권 (국내 ' + domestic + '권 · 해외 ' + overseas + '권)';
-  }
-
-  function stat(v, label) {
-    return '<div class="stat"><strong>' + esc(v) + '</strong><span>' + esc(label) + '</span></div>';
-  }
-  function srcChip(name, count, on, link) {
-    return '<span class="src ' + (on ? '' : 'off ') + (link ? 'link' : '') + '"' +
-      (link ? ' data-origin="domestic" role="button" tabindex="0" title="국내 도서만 보기"' : '') + '>' +
-      '<span class="dot"></span><b>' + esc(name) + '</b> ' + esc(count) + '권' +
-      (on ? '' : ' · 미연결') + '</span>';
-  }
-
   function fmtNum(n) {
     return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
 
-  /* ---------------- state ---------------- */
+  /* ---------------- language ---------------- */
+  function langCounts(data) {
+    var c = (data && data.counts && data.counts.by_lang) || {};
+    if (c.ko == null && c.en == null) {
+      c = { ko:0, en:0 };
+      (data.books || []).forEach(function (b) { if (c[b.lang] != null) c[b.lang]++; });
+    }
+    return c;
+  }
+
+  function langOptions(data) {
+    var c = langCounts(data);
+    return [
+      {key:'all', label:'전체 (구분 없음)'},
+      {key:'ko', label:'한국어 책 · ' + fmtNum(c.ko || 0) + '권'},
+      {key:'en', label:'영어 책 · ' + fmtNum(c.en || 0) + '권'}
+    ];
+  }
+
+  /* ---------------- header ---------------- */
+  function renderStats(data) {
+    var s = data.sources || {};
+    var domestic = (s.data4library && s.data4library.books) || 0;
+    var overseas = (s.openlibrary && s.openlibrary.books) || 0;
+    var nyt = (s.nyt && s.nyt.books) || 0;
+    var updated = data.updated_at || '—';
+
+    $('stats').innerHTML =
+      stat(fmtNum(data.total), '권 수집') +
+      stat(fmtNum(domestic), flag('🇰🇷') + ' 정보나루', true) +
+      stat(fmtNum(overseas), flag('🌍') + ' Open Library', true) +
+      stat(fmtNum(nyt), flag('🇺🇸') + ' NYT 베스트셀러', true) +
+      stat(updated, '데이터 갱신일');
+
+    $('sources').innerHTML = [
+      srcChip('도서관 정보나루', domestic, '최근 1년 대출'),
+      srcChip('Open Library', overseas, '평점·읽은 사람 수'),
+      srcChip('NYT 베스트셀러', nyt, nytDateLabel(data) + ' 주간 목록')
+    ].join('');
+  }
+
+  function stat(v, label, raw) {
+    return '<div class="stat"><strong>' + esc(v) + '</strong><span>' + (raw ? label : esc(label)) + '</span></div>';
+  }
+
+  function flag(code) {
+    return '<span class="emoji">' + code + '</span>';
+  }
+
+  function srcChip(name, count, note) {
+    return '<span class="src"><span class="dot"></span><b>' + esc(name) + '</b> ' + esc(fmtNum(count)) + '권' +
+      (note ? ' <span class="note">· ' + esc(note) + '</span>' : '') + '</span>';
+  }
+
+  function nytDateLabel(data) {
+    var d = (data && data.nyt && data.nyt.list_date) || '';
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d);
+    return m ? (Number(m[2]) + '/' + Number(m[3])) : '주간';
+  }
+
+  function nytFullDate(data) {
+    return (data && data.nyt && data.nyt.list_date) || '';
+  }
+
+  /* ---------------- tabs ---------------- */
+  function renderTabs(data) {
+    var c = data.source_counts || {};
+    var items = [
+      {key:'all', label:'전체', n:data.total},
+      {key:'data4library', label:flag('🇰🇷') + ' 국내 · 정보나루', n:c.data4library || 0},
+      {key:'openlibrary', label:flag('🌍') + ' Open Library', n:c.openlibrary || 0},
+      {key:'nyt', label:flag('🇺🇸') + ' NYT 베스트셀러', n:c.nyt || 0}
+    ];
+    $('tabs').innerHTML = items.map(function (it) {
+      return '<button class="tab" type="button" role="tab" data-source="' + it.key + '" aria-selected="false">' +
+        it.label + ' <span class="n">' + esc(fmtNum(it.n)) + '</span></button>';
+    }).join('');
+  }
+
+  function setTab(source, silent) {
+    state.source = source;
+    var tabs = $('tabs').querySelectorAll('.tab');
+    Array.prototype.forEach.call(tabs, function (t) {
+      t.setAttribute('aria-selected', t.getAttribute('data-source') === source ? 'true' : 'false');
+    });
+    if (!silent) apply();
+  }
+
+  /* ---------------- source status ---------------- */
+  function renderStatus(data) {
+    var s = data.sources || {};
+    var order = ['data4library', 'openlibrary', 'nyt'];
+    var rows = order.filter(function (k) { return s[k] && s[k].books; }).map(function (k) {
+      var it = s[k];
+      return '<tr>' +
+        '<td><b>' + esc(it.label) + '</b></td>' +
+        '<td>' + esc(it.basis || '') + '</td>' +
+        '<td style="text-align:right">' + esc(fmtNum(it.books)) + '권</td>' +
+        '</tr>';
+    }).join('');
+
+    var lc = langCounts(data);
+    var langChips = ['ko', 'en'].map(function (k) {
+      return '<span class="cov-chip"><span class="emoji">' + (k === 'ko' ? '🇰🇷' : '🇺🇸') + '</span> ' +
+        esc(LANG_LABEL[k]) + ' <b>' + esc(fmtNum(lc[k] || 0)) + '권</b></span>';
+    }).join('');
+
+    var cov = data.coverage || {};
+    var covLabels = [['isbn13', 'ISBN-13'], ['publisher', '출판사']];
+    var chips = covLabels.map(function (p) {
+      var v = cov[p[0]] || {filled:0, total:data.total || 1};
+      var pct = Math.round((v.filled / Math.max(1, v.total)) * 100);
+      return '<span class="cov-chip">' + esc(p[1]) + ' <b>' + esc(fmtNum(v.filled)) + '권</b> ' + pct + '%</span>';
+    }).join('');
+
+    $('statusPanel').innerHTML =
+      '<h3>출처 현황</h3>' +
+      '<div class="status-scroll"><table class="status-table"><thead><tr><th>출처</th><th>수집 기준</th><th style="text-align:right">권수</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="cov-chips">' + chips + langChips + '</div>' +
+      '<p class="status-note">국내·해외 인기도서는 최근 1년 대출 기록과 평점 기준이고, NYT는 ' +
+        esc(nytFullDate(data)) + ' 자 주간 베스트셀러 3개 목록(Picture Books · Middle Grade · Young Adult)입니다.</p>';
+
+    var gen = data.generated_at_label || data.updated_at || '—';
+    $('footGen').textContent = '마지막 수집: ' + gen + ' · 총 ' + fmtNum(data.total) + '권 (정보나루 ' +
+      fmtNum((s.data4library && s.data4library.books) || 0) + '권 · Open Library ' +
+      fmtNum((s.openlibrary && s.openlibrary.books) || 0) + '권 · NYT ' +
+      fmtNum((s.nyt && s.nyt.books) || 0) + '권)';
+  }
+
+  /* ---------------- state / url ---------------- */
   function readUrl() {
     var p = new URLSearchParams(window.location.search);
     if (p.get('age') && (p.get('age') === 'all' || AGE[p.get('age')])) state.age = p.get('age');
     if (p.get('genre') && (p.get('genre') === 'all' || GENRE[p.get('genre')])) state.genre = p.get('genre');
-    if (p.get('origin')) state.origin = p.get('origin');
+    if (p.get('lang') && ['all', 'ko', 'en'].indexOf(p.get('lang')) > -1) state.lang = p.get('lang');
+    if (p.get('source')) state.source = p.get('source');
     if (p.get('sort')) state.sort = p.get('sort');
     if (p.get('q')) state.q = p.get('q');
   }
+
   function writeUrl() {
     var p = new URLSearchParams();
     if (state.age !== 'all') p.set('age', state.age);
     if (state.genre !== 'all') p.set('genre', state.genre);
-    if (state.origin !== 'all') p.set('origin', state.origin);
+    if (state.lang !== 'all') p.set('lang', state.lang);
+    if (state.source !== 'all') p.set('source', state.source);
     if (state.sort !== 'popularity') p.set('sort', state.sort);
     if (state.q) p.set('q', state.q);
     var qs = p.toString();
@@ -566,20 +651,29 @@
     });
     $('age').addEventListener('change', function (e) { state.age = e.target.value; apply(); });
     $('genre').addEventListener('change', function (e) { state.genre = e.target.value; apply(); });
-    $('origin').addEventListener('change', function (e) { state.origin = e.target.value; apply(); });
+    $('lang').addEventListener('change', function (e) { state.lang = e.target.value; apply(); });
     $('sort').addEventListener('change', function (e) { state.sort = e.target.value; apply(); });
     $('resetFilters').addEventListener('click', function () {
-      state.q = ''; state.age = 'all'; state.genre = 'all'; state.origin = 'all'; state.sort = 'popularity';
+      state.q = ''; state.age = 'all'; state.genre = 'all'; state.lang = 'all'; state.sort = 'popularity';
       $('q').value = ''; $('clearQ').classList.remove('show');
-      $('age').value = 'all'; $('genre').value = 'all'; $('origin').value = 'all'; $('sort').value = 'popularity';
-      apply();
+      $('age').value = 'all'; $('genre').value = 'all'; $('lang').value = 'all'; $('sort').value = 'popularity';
+      setTab('all');
     });
-
+    $('tabs').addEventListener('click', function (e) {
+      var t = e.target.closest('.tab');
+      if (t) setTab(t.getAttribute('data-source'));
+    });
+    $('toggleStatus').addEventListener('click', function () {
+      var panel = $('statusPanel');
+      var open = panel.hidden;
+      panel.hidden = !open;
+      this.setAttribute('aria-expanded', open ? 'true' : 'false');
+      this.textContent = open ? '출처 현황 접기' : '출처 현황 보기';
+    });
     $('btnMore').addEventListener('click', function () {
       state.limit += PAGE;
       renderGrid();
     });
-
     $('btnCsv').addEventListener('click', function () { exportCsv(currentList()); });
     $('btnCopy').addEventListener('click', function () { copyList(currentList()); });
     $('btnJson').addEventListener('click', function () { exportJson(currentList()); });
@@ -592,14 +686,14 @@
       var pick = e.target.closest('.pick');
       var card = e.target.closest('.card');
       if (!card) return;
-      if (pick) return;                       // 체크박스는 change 이벤트가 처리
-      if (e.target.closest('a')) return;      // 링크는 그대로 이동
+      if (pick) return;
+      if (e.target.closest('a')) return;
       openModal(card.getAttribute('data-id'));
     });
     grid.addEventListener('change', function (e) {
       if (!e.target.classList.contains('pick-input')) return;
       var card = e.target.closest('.card');
-      toggleSelect(card.getAttribute('data-id'), e.target.checked);
+      if (card) toggleSelect(card.getAttribute('data-id'), e.target.checked);
     });
     grid.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -612,17 +706,31 @@
 
     $('modalClose').addEventListener('click', closeModal);
     $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) closeModal(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeModal();
+      if (e.key === '/' && document.activeElement !== $('q') && !$('modal').classList.contains('open')) {
+        e.preventDefault(); $('q').focus();
+      }
+    });
   }
 
   /* ---------------- filtering ---------------- */
   function matches(b) {
     if (state.age !== 'all' && (b.ages || []).indexOf(state.age) < 0) return false;
     if (state.genre !== 'all' && (b.genres || []).indexOf(state.genre) < 0) return false;
-    if (state.origin !== 'all' && b.origin !== state.origin) return false;
+    if (state.lang !== 'all' && b.lang !== state.lang) return false;
+    if (state.source !== 'all' && b.source !== state.source) return false;
     if (!state.q) return true;
-    var hay = (b.title + ' ' + b.author + ' ' + (b.subjects || []).join(' ') + ' ' + (b.isbn || '')).toLowerCase();
-    return state.q.toLowerCase().split(/\s+/).every(function (w) { return hay.indexOf(w) > -1; });
+    var q = state.q.toLowerCase();
+    var digits = q.replace(/[^0-9x]/g, '');
+    var hay = [
+      b.title, b.author, b.publisher, b.isbn13, b.isbn10, b.isbn_display,
+      (b.subjects || []).join(' '), b.class_nm, b.class_no
+    ].join(' ').toLowerCase();
+    if (digits.length >= 6 && (String(b.isbn13 || '').indexOf(digits) > -1 || String(b.isbn10 || '').indexOf(digits) > -1)) {
+      return true;
+    }
+    return q.split(/\s+/).every(function (w) { return hay.indexOf(w) > -1; });
   }
 
   function sortList(list) {
@@ -649,108 +757,114 @@
   function apply() {
     if (!DATA) return;
     state.limit = PAGE;
-    view = sortList(DATA.books.filter(matches));
     writeUrl();
-    renderMeta();
-    renderGrid();
     updateDock();
     updateExportHint();
+
+    view = sortList(DATA.books.filter(matches));
+    renderMeta();
+    renderGrid();
   }
 
   /* ---------------- render ---------------- */
   function renderMeta() {
-    var parts = [];
-    parts.push('<b>' + view.length + '</b>권');
+    var parts = ['<b>' + fmtNum(view.length) + '</b>권'];
     var chips = [];
-    if (state.age !== 'all') chips.push(labelOf(AGE, state.age));
-    if (state.genre !== 'all') chips.push(labelOf(GENRE, state.genre));
-    if (state.origin !== 'all') chips.push(state.origin === 'domestic' ? '🇰🇷 국내' : '🌎 해외');
+    if (state.source !== 'all') {
+      chips.push(SOURCE_LABEL[state.source] ? SOURCE_LABEL[state.source].full : state.source);
+    }
+    if (state.source === 'nyt' && DATA.nyt && DATA.nyt.list_date) chips.push(DATA.nyt.list_date + ' 주간 목록');
+    if (state.age !== 'all' && AGE[state.age]) chips.push(AGE[state.age].label);
+    if (state.genre !== 'all' && GENRE[state.genre]) chips.push(GENRE[state.genre].label);
+    if (state.lang !== 'all' && LANG_LABEL[state.lang]) chips.push(LANG_LABEL[state.lang]);
     if (state.q) chips.push('“' + state.q + '”');
     if (chips.length) parts.push('· ' + chips.join(' · '));
-    if (Object.keys(state.selected).length) {
-      parts.push('· <span style="color:var(--accent-ink);font-weight:700">' + Object.keys(state.selected).length + '권 선택됨</span>');
-    }
+    var n = Object.keys(state.selected).length;
+    if (n) parts.push('· <span style="color:var(--accent-ink);font-weight:700">' + n + '권 선택됨</span>');
     $('resultMeta').innerHTML = parts.join(' ');
   }
 
   function renderGrid() {
     var list = view.slice(0, state.limit);
-    var html = list.map(cardHtml).join('');
-    grid.innerHTML = html;
-
-    if (!view.length) {
-      showEmptyForFilters();
-    } else {
-      $('empty').hidden = true;
-      grid.hidden = false;
-    }
+    grid.innerHTML = list.map(function (b, i) { return cardHtml(b, i + 1); }).join('');
+    grid.hidden = !view.length;
+    if (!view.length) showEmptyForFilters(); else $('empty').hidden = true;
     $('moreWrap').hidden = view.length <= state.limit;
     $('btnMore').textContent = '더 보기 (' + Math.max(0, view.length - state.limit) + '권)';
   }
 
-  function cardHtml(b, i) {
-    var rank = i + 1;
+  function ageTag(b) {
+    var ages = b.ages || [];
+    if (ages.length >= 5) return '<span class="tag age">전 연령대</span>';
+    if (ages.length > 1 && AGE[ages[0]] && AGE[ages[ages.length - 1]]) {
+      var a0 = AGE[ages[0]], a1 = AGE[ages[ages.length - 1]];
+      return '<span class="tag age">' + esc((a0.short || a0.label) + '~' + (a1.short || a1.label)) + '</span>';
+    }
+    if (ages[0] && AGE[ages[0]]) return '<span class="tag age">' + esc(AGE[ages[0]].short || AGE[ages[0]].label) + '</span>';
+    return '';
+  }
+
+  function cardHtml(b, position) {
     var cover = b.cover_url
-      ? '<img src="' + esc(b.cover_url) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">'
-        + '<span class="ph" style="display:none">' + esc((b.title || '?').slice(0, 1)) + '<small>표지 없음</small></span>'
+      ? '<img class="' + (b.source === 'nyt' ? 'fit' : '') + '" src="' + esc(b.cover_url) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
+        '<span class="ph" style="display:none">' + esc((b.title || '?').slice(0, 1)) + '<small>표지 없음</small></span>'
       : '<span class="ph">' + esc((b.title || '?').slice(0, 1)) + '<small>표지 없음</small></span>';
 
-    var rate = b.rating
-      ? '<span class="rate">★ ' + b.rating.toFixed(1) + '</span><span>(' + (b.rating_count || 0) + ')</span>'
-      : (b.loan_count ? '<span>대출 ' + fmtNum(b.loan_count) + '회</span>' : '<span>평점 없음</span>');
+    var src = SOURCE_LABEL[b.source] || {short:b.source, cls:'', full:b.source};
+    var metaBits = [];
+    if (b.publisher) metaBits.push('<span class="pub">' + esc(b.publisher) + '</span>');
+    if (b.year) metaBits.push('<span>' + esc(b.year) + '</span>');
+    if (b.rating) metaBits.push('<span class="rate">★ ' + b.rating.toFixed(1) + '</span>');
+    else if (b.loan_count) metaBits.push('<span>대출 ' + fmtNum(b.loan_count) + '회</span>');
+    else if (b.rating_count) metaBits.push('<span>평가 ' + fmtNum(b.rating_count) + '건</span>');
 
-    var tags = '';
-    if (b.origin === 'domestic') tags += '<span class="tag dom">🇰🇷 국내</span>';
-    var ages = b.ages || [];
-    if (ages.length >= 5) {
-      tags += '<span class="tag age">전 연령대</span>';
-    } else if (ages.length > 1 && AGE[ages[0]] && AGE[ages[ages.length - 1]]) {
-      var a0 = AGE[ages[0]], a1 = AGE[ages[ages.length - 1]];
-      tags += '<span class="tag age">' + esc((a0.short || a0.label) + '~' + (a1.short || a1.label)) + '</span>';
-    } else if (ages[0] && AGE[ages[0]]) {
-      tags += '<span class="tag age">' + esc(AGE[ages[0]].short || AGE[ages[0]].label) + '</span>';
-    }
-    (b.genres || []).slice(0, 2).forEach(function (g) {
+    var tags = ageTag(b);
+    (b.genres || []).slice(0, 1).forEach(function (g) {
       if (GENRE[g]) tags += '<span class="tag genre">' + esc(GENRE[g].label) + '</span>';
     });
-    if (b.nyt_rank) tags += '<span class="tag nyt">NYT ' + b.nyt_rank + '위</span>';
+    if (LANG_SHORT[b.lang]) tags += '<span class="tag lang">' + esc(LANG_SHORT[b.lang]) + '</span>';
+    if (b.nyt_rank) tags += '<span class="tag nyt">' + esc(b.nyt_list_ko || 'NYT') +
+      (b.nyt_weeks_on_list ? ' · ' + fmtNum(b.nyt_weeks_on_list) + '주' : '') + '</span>';
 
-    var links = '<a href="' + esc(b.kyobo_url) + '" target="_blank" rel="noopener">교보문고</a>' +
+    var isbn = b.isbn13 ? 'ISBN-13 ' + esc(b.isbn_display || b.isbn13) : '';
+
+    var links = '<a href="' + esc(b.kyobo_url) + '" target="_blank" rel="noopener">교보</a>' +
       '<a href="' + esc(b.yes24_url) + '" target="_blank" rel="noopener">예스24</a>';
     if (b.openlibrary_url) links += '<a class="ol" href="' + esc(b.openlibrary_url) + '" target="_blank" rel="noopener">Open Library</a>';
 
     var checked = state.selected[b.id] ? ' checked' : '';
     var selClass = state.selected[b.id] ? ' selected' : '';
 
-    return '<li class="card' + selClass + '" data-id="' + esc(b.id) + '" tabindex="0">' +
-      '<span class="rank">' + rank + '</span>' +
+    return '<li class="card' + selClass + '" data-id="' + esc(b.id) + '" data-lang="' + esc(b.lang || '') + '" tabindex="0">' +
+      '<span class="rank">' + (b.nyt_rank ? b.nyt_rank + '위' : (position || '')) + '</span>' +
       '<label class="pick" title="내보낼 목록에 담기"><input type="checkbox" class="pick-input" aria-label="' + esc(b.title) + ' 선택"' + checked + '></label>' +
-      '<span class="cover">' + cover + '</span>' +
+      '<span class="cover">' + cover + '<span class="src-badge ' + esc(src.cls) + '">' + esc(src.short) + '</span></span>' +
       '<div class="body">' +
         '<h3 class="title">' + esc(b.title) + '</h3>' +
         '<p class="author">' + esc(b.author) + '</p>' +
-        '<div class="meta"><span>' + (b.year || '연도 미상') + '</span>' + rate + '</div>' +
+        '<div class="meta">' + metaBits.join('') + '</div>' +
         '<div class="tags">' + tags + '</div>' +
+        (isbn ? '<p class="isbnline">' + isbn + '</p>' : '') +
+        (b.description ? '<p class="desc">' + esc(b.description) + '</p>' : '') +
         '<div class="links">' + links + '</div>' +
       '</div>' +
     '</li>';
   }
 
   function showEmptyForFilters() {
-    var isDomestic = state.origin === 'domestic';
-    if (isDomestic) {
-      var note = (DATA.sources && DATA.sources.data4library && DATA.sources.data4library.note) ||
-        '국내 인기대출도서는 도서관 정보나루에서 수집합니다.';
-      showEmpty('🇰🇷 조건에 맞는 국내 도서가 없습니다', esc(note) +
-        '<br><br>다른 연령대·장르를 골라 보세요. 국내 데이터는 최근 1년 공공도서관 대출 기록을 연령·장르별로 모은 것입니다.');
+    if (state.source === 'data4library') {
+      showEmpty('조건에 맞는 국내 도서가 없습니다',
+        '정보나루 데이터는 최근 1년 공공도서관 대출 기록을 연령·장르별로 모은 것입니다. 다른 연령대·장르·언어를 골라 보세요.');
+    } else if (state.q) {
+      showEmpty('“' + esc(state.q) + '” 검색 결과가 없습니다',
+        '제목·저자·출판사·ISBN-13으로 다시 검색해 보세요. ISBN은 하이픈 없이 숫자만 넣어도 됩니다.');
     } else {
-      showEmpty('조건에 맞는 책이 없습니다',
-        '검색어를 지우거나 다른 연령대·장르를 골라 보세요. 이 연령대에 아직 수집된 책이 적을 수 있습니다.');
+      showEmpty('조건에 맞는 책이 없습니다', '검색어를 지우거나 다른 연령대·장르·언어를 골라 보세요.');
     }
   }
 
   function showEmpty(title, desc) {
-    $('emptyIcon').textContent = title.indexOf('국내') > -1 ? '🇰🇷' : '🔍';
+    $('emptyIcon').innerHTML = title.indexOf('국내') > -1 ? flag('🇰🇷') : '🔍';
     $('emptyTitle').textContent = title;
     $('emptyDesc').innerHTML = desc;
     $('empty').hidden = false;
@@ -758,31 +872,28 @@
     $('moreWrap').hidden = true;
   }
 
-  function labelOf(map, key) {
-    return map[key] ? (map[key].short && map[key].key !== 'all' ? map[key].label : map[key].label) : key;
-  }
-
   /* ---------------- selection ---------------- */
   function toggleSelect(id, on) {
     if (on) state.selected[id] = true; else delete state.selected[id];
     var card = grid.querySelector('[data-id="' + cssEscape(id) + '"]');
     if (card) card.classList.toggle('selected', !!on);
-    updateDock();
-    renderMeta();
-    updateExportHint();
+    updateDock(); renderMeta(); updateExportHint();
   }
+
   function clearSelection() {
     state.selected = {};
     Array.prototype.forEach.call(grid.querySelectorAll('.pick-input'), function (el) { el.checked = false; });
     Array.prototype.forEach.call(grid.querySelectorAll('.card.selected'), function (el) { el.classList.remove('selected'); });
     updateDock(); renderMeta(); updateExportHint();
   }
+
   function updateDock() {
     var n = Object.keys(state.selected).length;
     $('dockCount').textContent = n + '권 선택';
     $('dock').classList.toggle('show', n > 0);
     document.body.classList.toggle('has-dock', n > 0);
   }
+
   function updateExportHint() {
     var n = Object.keys(state.selected).length;
     $('exportHint').textContent = n
@@ -792,9 +903,9 @@
 
   /* ---------------- export ---------------- */
   function currentList() {
-    var n = Object.keys(state.selected).length;
-    return n ? selectedBooks() : view;
+    return Object.keys(state.selected).length ? selectedBooks() : view;
   }
+
   function selectedBooks() {
     return DATA.books.filter(function (b) { return state.selected[b.id]; });
   }
@@ -804,34 +915,48 @@
     var pad = function (n) { return (n < 10 ? '0' : '') + n; };
     var date = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
     var bits = [date];
+    if (state.source !== 'all' && SOURCE_LABEL[state.source]) bits.push(SOURCE_LABEL[state.source].short.replace(/[^\w가-힣]/g, ''));
     if (state.age !== 'all' && AGE[state.age]) bits.push(AGE[state.age].short);
     if (state.genre !== 'all' && GENRE[state.genre]) bits.push(GENRE[state.genre].label.replace(/[·\/\\:*?"<>|]/g, ''));
+    if (state.lang !== 'all' && LANG_SHORT[state.lang]) bits.push(LANG_SHORT[state.lang] + '책');
     if (Object.keys(state.selected).length) bits.push('선택' + Object.keys(state.selected).length + '권');
     return '인기도서_' + bits.join('_');
   }
 
   function headings() {
-    return ['순위', '제목', '저자', '출간연도', '연령대', '장르', '구분', '평점', '평가수', 'ISBN', '표지URL', 'OpenLibrary', '교보문고', '예스24', '출판사', '대출횟수'];
+    return ['순위','출처','언어','제목','저자','출판사','출판일','ISBN-13','ISBN-10',
+            '연령대','장르','평점','평가수','대출횟수','책소개','표지URL',
+            '정보나루','OpenLibrary','NYT','교보문고','예스24','데이터갱신일'];
+  }
+
+  function sourceLabel(b) {
+    return (SOURCE_LABEL[b.source] && SOURCE_LABEL[b.source].full) || b.source;
   }
 
   function rowFor(b, i) {
     return [
       i + 1,
+      sourceLabel(b),
+      b.lang ? (LANG_LABEL[b.lang] || b.lang) : '',
       b.title,
       b.author,
-      b.year || '',
+      b.publisher || '',
+      b.published_date || (b.year ? b.year + '년' : ''),
+      b.isbn13 || '',
+      b.isbn10 || '',
       (b.ages || []).map(function (a) { return AGE[a] ? AGE[a].label : a; }).join(' / '),
       (b.genres || []).map(function (g) { return GENRE[g] ? GENRE[g].label : g; }).join(' / '),
-      b.origin === 'domestic' ? '국내' : '해외',
       b.rating == null ? '' : b.rating.toFixed(2),
       b.rating_count || '',
-      b.isbn || '',
+      b.loan_count || '',
+      (b.description || '').replace(/\s+/g, ' '),
       b.cover_url || '',
+      b.d4l_url || '',
       b.openlibrary_url || '',
+      b.nyt_rank ? (b.nyt_list || '') + ' ' + b.nyt_rank + '위' : '',
       b.kyobo_url || '',
       b.yes24_url || '',
-      b.publisher || '',
-      b.loan_count || ''
+      b.updated_at || ''
     ];
   }
 
@@ -839,8 +964,7 @@
     if (!list.length) return toast('내보낼 책이 없습니다');
     var lines = [headings().map(csvCell).join(',')];
     list.forEach(function (b, i) { lines.push(rowFor(b, i).map(csvCell).join(',')); });
-    var csv = '\uFEFF' + lines.join('\r\n');
-    download(baseName() + '.csv', csv, 'text/csv;charset=utf-8;', false);
+    download(baseName() + '.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8;');
     toast(list.length + '권을 CSV로 저장했습니다 (엑셀에서 바로 열립니다)');
   }
 
@@ -848,22 +972,29 @@
     if (!list.length) return toast('내보낼 책이 없습니다');
     var out = {
       exported_at: new Date().toISOString(),
-      filters: { age: state.age, genre: state.genre, origin: state.origin, query: state.q, sort: state.sort },
+      schema_version: 2,
+      filters: { source:state.source, age:state.age, genre:state.genre, lang:state.lang, query:state.q, sort:state.sort },
       count: list.length,
       books: list.map(function (b, i) {
-        var r = rowFor(b, i);
         return {
-          rank: r[0], title: r[1], author: r[2], year: b.year || null,
-          ages: b.ages || [], age_labels: r[4].split(' / '),
-          genres: b.genres || [], genre_labels: r[5].split(' / '),
-          origin: b.origin, rating: b.rating, rating_count: b.rating_count || 0,
-          isbn: b.isbn || '', cover_url: b.cover_url || '',
-          publisher: b.publisher || '', loan_count: b.loan_count || 0,
-          openlibrary_url: b.openlibrary_url || '', kyobo_url: b.kyobo_url || '', yes24_url: b.yes24_url || ''
+          rank: i + 1, source: b.source, source_label: sourceLabel(b),
+          lang: b.lang || '', lang_label: LANG_LABEL[b.lang] || '',
+          title: b.title, author: b.author, publisher: b.publisher || '',
+          published_date: b.published_date || '', year: b.year || null,
+          isbn13: b.isbn13 || '', isbn10: b.isbn10 || '', list_price: b.list_price,
+          ages: b.ages || [], genres: b.genres || [],
+          rating: b.rating, rating_count: b.rating_count || 0, loan_count: b.loan_count || 0,
+          description: b.description || '', librarian_note: b.librarian_note || '',
+          nyt_rank: b.nyt_rank || null, nyt_list: b.nyt_list || '',
+          nyt_weeks_on_list: b.nyt_weeks_on_list || 0, nyt_list_date: b.nyt_list_date || '',
+          cover_url: b.cover_url || '', d4l_url: b.d4l_url || '',
+          openlibrary_url: b.openlibrary_url || '', nyt_url: b.nyt_url || '',
+          kyobo_url: b.kyobo_url || '', yes24_url: b.yes24_url || '',
+          updated_at: b.updated_at || ''
         };
       })
     };
-    download(baseName() + '.json', JSON.stringify(out, null, 2), 'application/json;charset=utf-8;', false);
+    download(baseName() + '.json', JSON.stringify(out, null, 2), 'application/json;charset=utf-8;');
     toast(list.length + '권을 JSON으로 저장했습니다');
   }
 
@@ -871,9 +1002,10 @@
     if (!list.length) return toast('복사할 책이 없습니다');
     var head = '📚 유아·청소년 인기도서';
     var bits = [];
+    if (state.source !== 'all' && SOURCE_LABEL[state.source]) bits.push(SOURCE_LABEL[state.source].full);
     if (state.age !== 'all' && AGE[state.age]) bits.push(AGE[state.age].label);
     if (state.genre !== 'all' && GENRE[state.genre]) bits.push(GENRE[state.genre].label);
-    if (state.origin !== 'all') bits.push(state.origin === 'domestic' ? '국내' : '해외');
+    if (state.lang !== 'all' && LANG_LABEL[state.lang]) bits.push(LANG_LABEL[state.lang]);
     if (bits.length) head += ' · ' + bits.join(' · ');
     head += ' (' + list.length + '권)';
 
@@ -881,9 +1013,12 @@
     list.forEach(function (b, i) {
       var meta = [];
       if (b.author) meta.push(b.author);
+      if (b.publisher) meta.push(b.publisher);
       if (b.year) meta.push(b.year + '년');
       if (b.rating) meta.push('★' + b.rating.toFixed(1));
+      if (b.loan_count) meta.push('대출 ' + fmtNum(b.loan_count) + '회');
       lines.push((i + 1) + '. ' + b.title + (meta.length ? ' — ' + meta.join(' · ') : ''));
+      if (b.isbn13) lines.push('   ISBN-13 ' + (b.isbn_display || b.isbn13));
       var link = b.openlibrary_url || b.d4l_url || b.kyobo_url;
       if (link) lines.push('   ' + link);
     });
@@ -918,9 +1053,8 @@
     return s;
   }
 
-  function download(filename, text, mime, bom) {
-    var parts = bom ? ['\uFEFF', text] : [text];
-    var blob = new Blob(parts, { type: mime });
+  function download(filename, text, mime) {
+    var blob = new Blob([text], { type: mime });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
@@ -935,30 +1069,69 @@
   function openModal(id) {
     var b = DATA.books.filter(function (x) { return x.id === id; })[0];
     if (!b) return;
+
     var cover = b.cover_url
-      ? '<img src="' + esc(b.cover_url.replace(/-M\.jpg$/, '-L.jpg')) + '" alt="" onerror="this.src=\'' + esc(b.cover_url) + '\'">'
-      : '<div style="display:flex;height:100%;align-items:center;justify-content:center;color:var(--muted)">표지 없음</div>';
+      ? '<img class="' + (b.source === 'nyt' ? 'fit' : '') + '" src="' + esc(b.cover_url) + '" alt="' + esc(b.title) + ' 표지" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'noimg\')">'
+      : '<div style="display:flex;height:100%;align-items:center;justify-content:center;color:var(--muted);font-size:12px">표지 없음</div>';
 
-    var tags = '';
-    (b.ages || []).forEach(function (a) { if (AGE[a]) tags += '<span class="tag age">' + esc(AGE[a].label) + '</span>'; });
-    (b.genres || []).forEach(function (g) { if (GENRE[g]) tags += '<span class="tag genre">' + esc(GENRE[g].label) + '</span>'; });
-    if (b.nyt_rank) tags += '<span class="tag nyt">NYT ' + b.nyt_rank + '위 · ' + (b.nyt_weeks_on_list || 0) + '주</span>';
+    var src = SOURCE_LABEL[b.source] || {full:b.source};
+    var tags = '<span class="tag">' + esc(src.full) + '</span>' + ageTag(b);
+    (b.genres || []).forEach(function (g) {
+      if (GENRE[g]) tags += '<span class="tag genre">' + esc(GENRE[g].label) + '</span>';
+    });
+    if (b.nyt_rank) tags += '<span class="tag nyt">NYT ' + b.nyt_rank + '위</span>';
+    if (b.nyt_weeks_on_list) tags += '<span class="tag nyt">' + fmtNum(b.nyt_weeks_on_list) + '주 연속</span>';
 
-    var subjects = (b.subjects || []).slice(0, 10).map(function (s) { return '<span class="chip">' + esc(s) + '</span>'; }).join('');
-    var desc = b.description ? '<div class="m-sec"><h4>소개</h4><p>' + esc(b.description) + '</p></div>' : '';
+    var kpis = [];
+    if (b.rating) kpis.push('<span>평점 <b>★ ' + b.rating.toFixed(1) + '</b> (' + fmtNum(b.rating_count) + '명)</span>');
+    if (b.loan_count) kpis.push('<span>최근 1년 대출 <b>' + fmtNum(b.loan_count) + '회</b></span>');
+    if (b.readinglog_count) kpis.push('<span>읽은 사람 <b>' + fmtNum(b.readinglog_count) + '명</b></span>');
+    if (b.want_to_read_count) kpis.push('<span>읽고 싶어요 <b>' + fmtNum(b.want_to_read_count) + '</b></span>');
 
-    var metaBits = [];
-    if (b.year) metaBits.push(b.year + '년');
-    if (b.rating) metaBits.push('★ ' + b.rating.toFixed(1) + ' (' + (b.rating_count || 0) + '명)');
-    if (b.loan_count) metaBits.push('최근 1년 대출 ' + fmtNum(b.loan_count) + '회');
-    if (b.publisher) metaBits.push(b.publisher);
-    if (b.class_no) metaBits.push('KDC ' + b.class_no + (b.class_nm ? ' · ' + b.class_nm : ''));
-    if (b.isbn) metaBits.push('ISBN ' + b.isbn);
+    var rows = [];
+    function row(label, value, mono) {
+      if (value == null || value === '') return;
+      rows.push('<dt>' + esc(label) + '</dt><dd' + (mono ? ' class="mono"' : '') + '>' + esc(value) + '</dd>');
+    }
+    row('ISBN-13', b.isbn13 ? (b.isbn_display || b.isbn13) : '', true);
+    row('ISBN-10 (환산)', b.isbn10 || '', true);
+    row('출판사', b.publisher || '');
+    row('출판일', b.published_date || (b.year ? b.year + '년' : ''));
+    row('언어', LANG_LABEL[b.lang] || '');
+    row('대상 연령', b.nyt_age_note || '');
+    row('분류', b.class_no ? 'KDC ' + b.class_no + (b.class_nm ? ' · ' + b.class_nm : '') : '');
+    row('권차', b.vol ? b.vol + '권' : '');
+    row('판본 수', b.edition_count ? b.edition_count + '판' : '');
+    row('갱신일', b.updated_at || '');
 
-    var links = '<a href="' + esc(b.kyobo_url) + '" target="_blank" rel="noopener">교보문고에서 찾기</a>' +
-      '<a href="' + esc(b.yes24_url) + '" target="_blank" rel="noopener">예스24에서 찾기</a>';
+    var biblio = rows.length
+      ? '<div class="m-sec"><h4>서지 정보</h4><dl class="biblio">' + rows.join('') + '</dl></div>'
+      : '';
+
+    var sections = '';
+    if (b.description) {
+      sections += '<div class="m-sec"><h4>책 소개</h4><p>' + esc(b.description) + '</p></div>';
+    }
+    if (b.librarian_note) {
+      sections += '<div class="m-sec"><h4>사서 추천 이유</h4><p>' + esc(b.librarian_note) + '</p></div>';
+    }
+
+    var subjects = (b.subjects || []).slice(0, 12).map(function (s) {
+      return '<span class="chip">' + esc(s) + '</span>';
+    }).join('');
+
+    var links = '';
+    if (b.nyt_url) links += '<a href="' + esc(b.nyt_url) + '" target="_blank" rel="noopener">NYT 베스트셀러 목록</a>';
     if (b.d4l_url) links += '<a href="' + esc(b.d4l_url) + '" target="_blank" rel="noopener">도서관 정보나루</a>';
-    if (b.openlibrary_url) links += '<a href="' + esc(b.openlibrary_url) + '" target="_blank" rel="noopener">Open Library 원문</a>';
+    if (b.openlibrary_url) links += '<a href="' + esc(b.openlibrary_url) + '" target="_blank" rel="noopener">Open Library</a>';
+    if (b.kyobo_url) links += '<a href="' + esc(b.kyobo_url) + '" target="_blank" rel="noopener">교보문고에서 찾기</a>';
+    if (b.yes24_url) links += '<a href="' + esc(b.yes24_url) + '" target="_blank" rel="noopener">예스24에서 찾기</a>';
+
+    var srcLine = '출처 · ' + esc(src.full);
+    if (b.source === 'data4library') srcLine += ' (공공도서관 대출 기록)';
+    else if (b.source === 'openlibrary') srcLine += ' (Open Library 작품 정보)';
+    else if (b.source === 'nyt') srcLine += ' · ' + esc(b.nyt_list || '') + ' ' + esc(b.nyt_rank) + '위 · ' + esc(b.nyt_list_date || '') + ' 목록';
+    srcLine += ' · 갱신일 ' + esc(b.updated_at || '—');
 
     $('modalBody').innerHTML =
       '<div class="m-head">' +
@@ -967,16 +1140,19 @@
           '<h2 class="m-title" id="mTitle">' + esc(b.title) + '</h2>' +
           '<div class="m-author">' + esc(b.author) + '</div>' +
           '<div class="m-tags">' + tags + '</div>' +
-          '<div class="m-sec" style="margin-top:10px"><p style="font-size:12.5px;color:var(--muted)">' + esc(metaBits.join(' · ')) + '</p></div>' +
+          '<div class="m-kpis">' + kpis.join('') + '</div>' +
         '</div>' +
       '</div>' +
-      desc +
+      biblio +
+      sections +
       (subjects ? '<div class="m-sec"><h4>주제어</h4><div class="chips">' + subjects + '</div></div>' : '') +
-      '<div class="m-links">' + links + '</div>';
+      '<div class="m-links">' + links + '</div>' +
+      '<p class="m-src">' + srcLine + '</p>';
 
     $('modal').classList.add('open');
     document.body.style.overflow = 'hidden';
   }
+
   function closeModal() {
     $('modal').classList.remove('open');
     document.body.style.overflow = '';
@@ -997,26 +1173,25 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
+
   function cssEscape(s) {
     return String(s).replace(/(["\\])/g, '\\$1');
   }
 
-  /* 자동 점검(scripts/verify_ui.py)용 연결고리. 화면 동작에는 영향이 없습니다. */
+  /* 자동 점검(scripts/verify_preview.py)용 연결고리 */
   window.__BOOKS_DASHBOARD__ = {
     state: state,
     matches: matches,
     sortList: sortList,
-    csvCell: csvCell,
     rowFor: rowFor,
-    labelOf: labelOf,
-    boot: boot,
+    headings: headings,
     apply: apply,
-    setData: function (data, ages, genres) {
-      DATA = data;
-      (ages || data.ages || []).forEach(function (a) { AGE[a.key] = a; });
-      (genres || data.genres || []).forEach(function (g) { GENRE[g.key] = g; });
-    },
-    selectedBooks: selectedBooks
+    setTab: setTab,
+    openModal: openModal,
+    closeModal: closeModal,
+    selectedBooks: selectedBooks,
+    getData: function () { return DATA; },
+    getView: function () { return view; }
   };
 })();
 </script>

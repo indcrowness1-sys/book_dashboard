@@ -1,188 +1,138 @@
-# 📚 유아·청소년 인기도서 대시보드
+# 📚 유아·청소년 인기도서 대시보드 v2
 
-나이(0~19세)와 장르로 골라 보는 인기도서 대시보드입니다.
-**국내 도서 1,813권**(도서관 정보나루 공공도서관 인기대출도서)과 **해외 도서 543권**(Open Library)을 합쳐 **2,356권**이 들어 있습니다. (2026-12-04 수집)
+정보나루(국내 대출) · Open Library(해외) · NYT 주간 베스트셀러를 **출처별로 나눠 보고**,
+책마다 **ISBN-13 서지 정보**(출판사·출판일·분류·갱신일)를 확인하고 CSV·클립보드·JSON으로 내보내는 대시보드입니다.
 
-- 화면: `index.html` (반응형, 모바일·태블릿·PC)
-- 배포: <https://indcrowness1-sys.github.io/book_dashboard/>
-- 데이터: `data/books.json` (대시보드가 읽는 파일) · `data/books.js` (파일을 직접 열 때 쓰는 백업)
-- 수집: `scripts/fetch_books.py` · 검증: `scripts/verify_ui.py`
+> **2026-12-04 GitHub Pages 정식 배포 완료** — https://indcrowness1-sys.github.io/book_dashboard/
+> 저장소: `indcrowness1-sys/book_dashboard` (`main`·`gh-pages` 동일 내용, Pages 소스 `gh-pages`)
 
 ---
 
-## 1. 바로 보기
+## 1. 지금 바로 보는 방법
 
-```bash
-cd work/books-dashboard
-python3 scripts/serve.py
-# → http://localhost:8000/
+| 경로 | 설명 |
+| --- | --- |
+| https://indcrowness1-sys.github.io/book_dashboard/ | **정식 배포 주소**(GitHub Pages). 브라우저·휴대폰에서 바로 열립니다. |
+| `index.html` | 대시보드 화면. 같은 폴더의 `data/books_v2.js`(또는 `data/books_v2.json`)를 읽습니다. |
+| `python3 scripts/serve.py` | 로컬에서 `http://localhost:8000` 으로 확인할 때. |
+
+배포 후 라이브 점검 캡처: `downloads/book-dashboard-v2-live.png`(첫 화면·언어 필터),
+`downloads/book-dashboard-v2-live-nyt.png`(NYT 탭), `downloads/book-dashboard-v2-live-detail.png`(상세 모달).
+
+## 2. v1 → v2에서 달라진 점
+
+| 구분 | v1 | v2 |
+| --- | --- | --- |
+| 출처 구분 | 전체 / 국내 / 해외(셀렉트) | **전체 / 🇰🇷 국내·정보나루 / 🌍 Open Library / 🇺🇸 NYT 베스트셀러** 탭 |
+| NYT | 소스 칩에 "미연결"만 표시 | **이번 주 실제 베스트셀러 30권**(Picture Books · Middle Grade · Young Adult 각 10권, 순위·주 수·표지·소개 포함) |
+| 카드 | 제목·저자·연도·평점·태그 | + **출처 배지**, **ISBN-13**, NYT 순위, (있을 때) 소개 2줄 |
+| 상세 | 연도·평점·대출·출판사·KDC·ISBN | **서지 정보 표** — 값이 있는 항목만 표시(ISBN-13·ISBN-10 환산·출판사·출판일·대상 연령·분류·권차·갱신일), 소개·주제어·출처 링크 |
+| 출처 현황 | 없음 | **출처별 수집 기준·권수 표 + 서지 정보 채움률 칩** |
+| 언어 필터 | 없음 | **필터 바의 `언어` 셀렉트** — `전체 (구분 없음)` / `한국어 책 · 1,812권` / `영어 책 · 574권`, 카드마다 언어 태그 |
+| Export | 16열 CSV | **22열 CSV**(출처·언어·ISBN-13·ISBN-10·책소개·NYT 열·갱신일), JSON `schema_version: 2` |
+| 데이터 스키마 | `books.json` | `books_v2.json` (`lang`, `isbn13`, `isbn10`, `published_date`, `description`, `nyt_*`, `updated_at`, `coverage`, `counts.by_lang`) | |
+
+v2 화면에는 **"미연결·예시·API 키 안내" 문구가 하나도 없습니다.** 값이 없는 항목은 화면에서 통째로 빠집니다.
+
+## 3. 지금 데이터 상태 (2026-12-04)
+
+- 총 **2,386권**
+  - 국내 **1,813권** — 도서관 정보나루 인기대출도서(최근 1년, 연령 7 × 장르 7 조회)
+  - 해외 **543권** — Open Library 주제별 인기 작품
+  - **NYT 30권** — 2026-12-13 자 주간 베스트셀러 3개 목록(각 10권)
+- 언어: **한국어 책 1,812권 · 영어 책 574권**
+  - 영어 책 = Open Library 543 + NYT 30 + 정보나루 영문 서지 1(《Grammar cube: student book》)
+  - 정보나루 《1984》(민음사, 정회성 옮김)은 제목이 숫자뿐이지만 국내 번역서라 **한국어 책**으로 둡니다.
+- 서지 정보: ISBN-13 **2,383/2,386 (100%)** · 출판사 **1,841 (77%)**
+- NYT는 공개 베스트셀러 페이지에서 받은 실제 순위이며, **API 키가 필요 없습니다**(`data/nyt_web_2026-12-13.json`).
+
+## 4. 폴더 구성
+
+```
+work/books-dashboard/
+├── index.html                  # 대시보드 화면(데이터는 data/books_v2.js)
+├── data/
+│   ├── books_v2.json           # v2 데이터(2,386권) — 화면이 fetch로 읽는 원본
+│   ├── books_v2.js             # 같은 데이터의 window.__BOOKS_DATA__ 형태(file://·스크립트 폴백)
+│   ├── nyt_web_2026-12-13.json # NYT 공개 페이지에서 받은 이번 주 베스트셀러 캡처
+│   ├── books.json / books.js   # v1 데이터(예전 캐시된 화면용으로 남겨 둠, 화면에서는 쓰지 않음)
+│   ├── fetch_stats.json        # v1 수집 통계
+│   └── cache/                  # 수집 응답 캐시(재수집용, 배포 대상 아님·git 제외)
+└── scripts/
+    ├── fetch_books.py          # 수집기(v2): 정보나루·Open Library (+네이버·카카오·사서추천 보강 옵션)
+    ├── build_preview.py        # NYT 병합 + 데이터 확인 + 단일 HTML 빌드
+    ├── verify_preview.py       # 실제 Chromium(file://) 자동 점검 + 스크린샷
+    ├── test_enrichment.py      # 보강 파서 단위 점검(네트워크 없이)
+    ├── make_v2_collector.py    # v1 수집기에서 fetch_books.py를 만들어 내는 개발용 스크립트
+    ├── serve.py                # 로컬 정적 서버
+    └── verify_ui.py            # v1 시절 브라우저 점검 스크립트(지금은 verify_preview.py 사용)
 ```
 
-`index.html` 파일을 더블클릭해도 됩니다. (인터넷이 없어도 `data/books.js`에 들어 있는 데이터로 화면이 뜹니다. 단, 최신 데이터는 서버로 열 때 반영됩니다.)
-
-## 2. 대시보드 기능
-
-| 기능 | 설명 |
-|---|---|
-| 검색 | 제목·저자·주제어·ISBN을 한 번에 검색 (여러 단어는 AND) |
-| 연령대 | 전체 / 영유아(0~5) / 유아(6~7) / 초등 저(8~9) / 초등 중(10~11) / 초등 고(12~13) / 중등(14~16) / 고등(17~19) |
-| 장르 | 전체 / 문학·동화 / 그림책 / 과학·자연 / 역사·사회 / 수학·논리 / 영어·어학 / 예술·만화 |
-| 구분 | 전체 / 🇰🇷 국내 / 🌎 해외 |
-| 정렬 | 인기순 / 평점순 / 출간연도순 / 제목순 |
-| 상세 | 카드를 누르면 표지·주제어·소개·ISBN·서점 링크가 열립니다 |
-| 선택 내보내기 | 카드 오른쪽 위 체크박스로 담은 책만 내보냅니다 |
-| CSV | 엑셀에서 바로 열리는 UTF-8 BOM CSV (16개 열) |
-| 클립보드 | 카톡·노션·메모에 붙여넣기 좋은 번호 목록 + 링크 |
-| JSON | 필터 정보와 함께 구조화된 JSON |
-
-**CSV 열**: 순위, 제목, 저자, 출간연도, 연령대, 장르, 구분, 평점, 평가수, ISBN, 표지URL, OpenLibrary, 교보문고, 예스24, 출판사, 대출횟수
-
-필터 조건은 주소창(`?age=middle&genre=science&origin=domestic`)에 남아서 그대로 공유할 수 있습니다.
-
-## 3. 데이터 다시 받기
+### 배포 방법 (GitHub Pages)
 
 ```bash
-# 도서관 정보나루 인증키는 환경변수로만 넘깁니다 (저장소에 키를 커밋하지 않습니다)
-DATA4LIBRARY_API_KEY=발급받은키 python3 scripts/fetch_books.py
-
-python3 scripts/fetch_books.py            # 캐시 사용, 새 요청만 받기
-python3 scripts/fetch_books.py --refresh  # 전부 새로 받기
-python3 scripts/fetch_books.py --offline  # 저장된 응답만으로 재생성
-python3 scripts/fetch_books.py --only-domestic  # Open Library는 캐시만 쓰고 국내만 갱신
-```
-
-- Open Library는 API 키가 필요 없습니다. 모든 응답은 `data/cache/`에 저장해 두었다가 재사용하므로, 두 번째 실행부터는 거의 네트워크를 쓰지 않습니다.
-- 결과는 `data/books.json`, `data/books.js`, `data/fetch_stats.json`에 저장됩니다.
-
-### 도서관 정보나루(국내) 연동 방식
-
-1. <https://data4library.kr> 에서 인증키 발급 (무료, 일일 호출 한도 500회)
-2. `loanItemSrch`(인기대출도서)를 **연령 7 × KDC 대분류 7, 총 63회** 호출해 최근 1년 인기대출도서를 모읍니다.
-
-| 대시보드 연령대 | 정보나루 `age` 코드 |
-|---|---|
-| 영유아(0~5세) | `0` |
-| 유아(6~7세) | `6` |
-| 초등 저학년(8~9세) | `8` |
-| 초등 중학년(10~11세) | `a10` |
-| 초등 고학년(12~13세) | `a12` |
-| 중등(14~16세) | `a14` |
-| 고등(17~19세) | `a17` |
-
-| KDC 대분류 | 대시보드 장르 | 페이지 |
-|---|---|---|
-| 8 문학 | 문학·동화 (+ 영유아는 그림책) | 2 |
-| 4 자연과학 | 과학·자연, 41x는 수학·논리 | 2 |
-| 3 사회과학 | 역사·사회 | 1 |
-| 5 기술과학 | 과학·자연 | 1 |
-| 6 예술 | 예술·만화 | 1 |
-| 7 언어 | 영어·어학 | 1 |
-| 9 역사 | 역사·사회 | 1 |
-
-- 인증키가 없으면 국내 탭은 안내 문구를 보여 주고, 필터·내보내기 구조는 그대로 작동합니다.
-- 인증키는 코드·데이터·캐시 어디에도 남지 않습니다. 캐시 파일 이름은 키를 뺀 요청 파라미터의 해시입니다.
-- 참고: 정보나루 서버는 `Accept: application/json` 헤더를 보내면 406을 돌려줍니다. 수집기는 `Accept: */*`로 호출합니다.
-
-### NYT 베스트셀러 연결 (선택)
-
-```bash
-NYT_API_KEY=발급받은키 python3 scripts/fetch_books.py
-```
-
-`picture-books`, `childrens-middle-grade`, `young-adult-hardcover`, `graphic-books-and-manga` 목록을 받아 같은 책이면 Open Library 항목에 합치고, 카드에 `NYT n위` 배지를 답니다.
-
-## 4. 수집 현황 (2026-12-04 기준)
-
-| 연령대 | 문학·동화 | 그림책 | 과학·자연 | 역사·사회 | 수학·논리 | 영어·어학 | 예술·만화 | 합계(중복 포함) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 영유아(0~5) | 198 | 305 | 178 | 90 | 9 | 38 | 81 | 685 |
-| 유아(6~7) | 128 | 162 | 87 | 82 | 14 | 34 | 75 | 490 |
-| 초등 저(8~9) | 103 | 58 | 70 | 82 | 19 | 39 | 71 | 426 |
-| 초등 중(10~11) | 142 | 25 | 62 | 89 | 39 | 45 | 77 | 462 |
-| 초등 고(12~13) | 201 | 11 | 62 | 107 | 30 | 36 | 69 | 506 |
-| 중등(14~16) | 249 | 1 | 108 | 136 | 33 | 31 | 96 | 641 |
-| 고등(17~19) | 238 | 0 | 221 | 162 | 80 | 65 | 101 | 855 |
-| **고유 2,356권** | | | | | | | | |
-
-한 책이 여러 연령·장르에 걸릴 수 있어 행 합계가 전체 권수보다 큽니다.
-
-### 알고 있어야 할 한계
-
-- **그림책 구분은 근사값입니다.** 국내 도서는 정보나루 응답에 그림책 여부가 따로 없어, 영유아(0~5) 인기대출 문학류를 그림책으로 분류합니다. 이 연령대 목록에는 가족이 함께 빌린 동화·만화도 섞여 들어옵니다.
-- **연령 구분은 대출자 연령 기준입니다.** 부모 카드로 형제 책을 빌리는 경우가 있어 영유아 목록에도 초등 인기책(예: 흔한남매)이 보입니다. 정보나루 원자료 그대로입니다.
-- **중등·고등 목록에는 성인 인기소설이 섞입니다.** 해당 연령대에서 실제로 많이 빌린 책(예: 한강 소설)이라 걸러 내지 않았습니다.
-- **시리즈 권별 항목은 한 줄로 합칩니다.** 같은 제목·저자의 여러 권은 가장 많이 빌린 권 하나로 표시해 목록이 권수로 도배되지 않게 했습니다.
-- **국내 도서에는 평점이 없습니다.** 카드에는 대신 최근 1년 대출 횟수를 보여 주고, 평점순 정렬에서는 뒤로 갑니다. 해외 도서 평점은 Open Library 값입니다.
-- **인기순은 출처별 백분위로 섞습니다.** 국내(대출 횟수)와 해외(자체 인기 점수)는 단위가 달라, 각 출처 안에서의 순위 백분위(`pop_norm`)로 번갈아 배치합니다. 같은 출처 안의 순서는 그대로입니다.
-- 출간연도를 확인할 수 없는 국내 레코드는 연도 정렬·표시가 어긋나 제외했습니다.
-
-## 5. 검증
-
-```bash
-python3 scripts/verify_ui.py
-```
-
-브라우저 없이 44개 항목을 확인합니다.
-
-- esprima로 인라인 JS 문법 검사
-- 데이터 스키마(필수 필드, 연령/장르 키, 중복 ID, 연도 범위, 표지 URL 90% 이상, 국내 대출횟수·표지)
-- QuickJS로 대시보드 스크립트를 실제 실행: 연령·장르·검색·국내 필터, 국내×연령×장르 교차 필터, 3가지 정렬, CSV 이스케이프·16개 열, BOM
-- 가짜 DOM으로 `boot → 필터 → 렌더링`까지 실행: 첫 화면 60장, 국내 탭 카드·국내 배지
-
-## 6. 배포
-
-`indcrowness1-sys/book_dashboard` 저장소의 **`main`과 `gh-pages` 두 브랜치**에 같은 내용을 올립니다. GitHub Pages 소스가 `gh-pages`이므로 두 브랜치를 모두 갱신해야 라이브 사이트에 반영됩니다.
-
-```bash
-cd work/books-dashboard
-git add -A
-git commit -m "국내 공공도서관 인기대출도서 반영"
+# main 과 gh-pages 를 같은 내용으로 올린다. Pages 소스는 gh-pages(/) 이다.
+git add -A && git commit -m "..."
 git push origin main
 git push origin main:gh-pages
+gh api repos/indcrowness1-sys/book_dashboard/pages/builds/latest   # status: built 확인
 ```
 
-`data/cache/`(약 8MB)는 `.gitignore`로 제외했습니다. 데이터를 갱신한 뒤에는 `data/books.json`, `data/books.js`를 함께 커밋하세요.
+## 5. 실행
 
-## 7. 폴더 구조
+```bash
+# 1) (선택) 국내·해외 데이터 다시 수집 — 정보나루 인증키는 fetch_books.py 쪽에서만 사용
+DATA4LIBRARY_API_KEY=... python3 scripts/fetch_books.py
 
-```
-books-dashboard/
-├── index.html              # 대시보드 (CSS/JS 포함, 외부 라이브러리 없음)
-├── README.md
-├── data/
-│   ├── books.json          # 대시보드 데이터 (2,356권)
-│   ├── books.js            # file:// 로 열 때 쓰는 백업 (window.BOOKS_DATA)
-│   ├── fetch_stats.json    # 쿼리별 수집 결과 (디버깅용)
-│   └── cache/              # Open Library·정보나루·NYT 원본 응답 캐시 (git 제외)
-└── scripts/
-    ├── fetch_books.py      # 수집·정제·병합
-    ├── verify_ui.py        # 문법·데이터·렌더링 자동 점검
-    └── serve.py            # 로컬 미리보기 서버
+# 2) NYT 병합 + 단일 HTML 다시 만들기 → downloads/book-dashboard-v2-preview.html
+python3 scripts/build_preview.py
+
+# 3) 실제 브라우저로 점검 + 스크린샷
+python3 scripts/verify_preview.py
 ```
 
-## 8. 데이터 필드
+- `build_preview.py`는 `data/books_v2.json`이 있으면 그것을 쓰고, `data/nyt_web_*.json`(가장 최근 파일)이 있으면
+  NYT 30권을 병합합니다. NYT 없이 빌드하려면 `--no-nyt`, v1에서 새로 변환하려면 `--from-v1`.
+- NYT 목록을 새 주차로 바꾸려면 `data/nyt_web_YYYY-MM-DD.json`을 새로 넣고 2)를 다시 실행합니다.
+  파일 형식은 기존 캡처와 같습니다(`lists[].books[]`에 rank·title·author·publisher·description·weeks·isbn13·cover_url·url).
 
-```json
-{
-  "id": "d4l-9791168418011",
-  "title": "흔한남매",
-  "author": "원작: 흔한남매 ;그림: 유난희",
-  "publisher": "미래엔",
-  "year": 2019,
-  "origin": "domestic",
-  "ages": ["toddler", "elem_low"],
-  "genres": ["literature"],
-  "loan_count": 8367,
-  "class_no": "810",
-  "class_nm": "문학 > 한국문학 > 한국문학",
-  "popularity": 8367.0,
-  "pop_norm": 1.0,
-  "cover_url": "https://image.aladin.co.kr/product/33815/12/cover200/k832930683_1.jpg",
-  "isbn": "9791168418011",
-  "d4l_url": "https://data4library.kr/bookV?seq=6863020",
-  "kyobo_url": "https://search.kyobobook.co.kr/search?keyword=...",
-  "yes24_url": "https://www.yes24.com/Product/Search?domain=ALL&query=..."
-}
-```
+## 6. 선택: 서지 보강(수집기 쪽, 이 화면에는 쓰지 않음)
 
-해외 도서는 `rating`, `rating_count`, `readinglog_count`, `openlibrary_url`이 채워지고, `popularity`는 읽는 중/읽고 싶어요/평점 수/판본 수를 합친 자체 점수입니다. `pop_norm`은 출처 안에서의 인기 백분위(0~1)로, 인기순 정렬에 씁니다.
+| 환경변수 | 발급 | 채우는 것 |
+| --- | --- | --- |
+| `DATA4LIBRARY_API_KEY` | data4library.kr (승인 1~2일) | 국내 인기대출도서(이미 연결됨) |
+| `NAVER_CLIENT_ID` / `NAVER_CLIENT_SECRET` | developers.naver.com → 검색 API(책) | 소개·정가·출판일·출판사 |
+| `KAKAO_REST_API_KEY` | developers.kakao.com → REST API 키 | 소개·정가·출판사(네이버 보조) |
+| `NL_SASEO_API_KEY` (또는 `DATA_GO_KR_API_KEY`) | 국립중앙도서관 사서추천도서 Open API | 사서 추천 이유 |
+
+- **키는 코드·데이터·HTML에 넣지 않습니다.** 환경변수로만 넘기고, 대시보드에는 가공된 JSON만 담깁니다.
+- 보강은 **ISBN-13 기준**이며, 이미 값이 있는 필드는 덮어쓰지 않습니다(빈 값만 채움).
+- 보강 값을 채우고 다시 빌드하면 화면에는 그 값이 그대로 나타나고, 없는 항목은 계속 숨겨집니다.
+- 알라딘 Open API는 2026-10-30 서비스 종료라 연동 대상에서 제외했습니다.
+
+## 7. 알려진 한계
+
+- **그림책 분류는 근사값**: 정보나루에 그림책 플래그가 없어, 영유아(0~5세) 인기대출 문학류를 그림책으로 분류합니다.
+  이 목록에는 가족이 함께 빌린 동화·만화(예: 흔한남매)가 섞여 있습니다.
+- **해외 도서 출판사**: Open Library 검색 응답에서 출판사를 받아오지 않아 비어 있습니다(NYT 30권은 출판사가 있습니다).
+- **책 소개·정가·사서 추천**: NYT 30권은 NYT가 주는 소개가 들어 있고, 나머지는 보강 수집 전까지 비어 있어 화면에 나오지 않습니다.
+- **인기 지표 혼합**: 국내(대출 횟수)와 해외(트렌딩·평점)는 단위가 달라, 출처 안에서 백분위(`pop_norm`)로 정규화한 뒤 섞습니다.
+  NYT 30권은 순위 기반이라 "전체" 탭 인기순에서는 다른 출처 뒤에 붙습니다(NYT 탭에서는 순위순).
+- **NYT 표지는 정사각형에 가까워** 2:3 카드 틀에서 잘리지 않도록 `object-fit: contain`으로 표시합니다.
+- **언어 구분은 제목 표기 기준**: 제목에 한글이 있으면 한국어 책, 없이 영문이면 영어 책입니다(번역서도 제목이 한글이면 한국어 책).
+  영문 제목을 쓴 국내 영어 교재(정보나루)는 영어 책으로 잡힙니다. 언어 메타데이터가 아니라 제목 기반 추정입니다.
+
+## 8. 점검 결과 (자동)
+
+`scripts/verify_preview.py` — 실제 Chromium으로 `file://` 열기: **95/95 통과**
+- 2,386권 로드, 첫 화면 60장, 출처 탭 권수(1,813 / 543 / 30)
+- 언어 필터: 구분 없음 2,386 · 한국어 1,812 · 영어 574, 영어+중등 116 · 영어+중등+문학 78, 초기화·URL(`?lang=en`) 반영
+- NYT 탭 30장·1위 카드·목록 날짜(2026-12-13)·청소년 목록까지 표시
+- 연령(중등 651권)·장르(과학 515권)·검색("해리" 1권, "Kiki" 1권)·ISBN 검색·정렬
+- 상세 모달: 국내 도서는 서지 정보만(빈 항목·안내 문구 없음), NYT 도서는 순위·대상 연령·소개
+- 출처 현황 패널 3줄, CSV 2,386행(BOM·22열·언어 열 값 일치)·JSON 2,386건(`lang` 포함)
+- 모바일 390px: 카드 2열·필터 2×2열(연령·장르·언어·정렬), 다크모드, **console error 0건 · page error 0건**
+- 화면과 HTML 원본에 `미연결`·`예시`·`준비할 것`·`API 키`·`연결하면` **0건**
+
+`scripts/test_enrichment.py` — 보강 파서 단위 점검: **전체 통과**
+(네이버/카카오 응답 매핑, 사서추천 XML, 비어 있는 값만 채우는 병합 규칙)

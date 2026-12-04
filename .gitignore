@@ -1,6 +1,11 @@
 # 수집 원본 응답 캐시 (재현·재빌드용, 용량이 커서 저장소에는 올리지 않습니다)
 data/cache/
 
+# 배포에 필요한 데이터는 반드시 포함
+!data/books_v2.json
+!data/books_v2.js
+!data/nyt_web_2026-12-13.json
+
 __pycache__/
 *.pyc
 .DS_Store

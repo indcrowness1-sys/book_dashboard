@@ -1,0 +1,367 @@
+{
+  "captured_at": "2026-12-04T21:30:00+09:00",
+  "source": "https://www.nytimes.com/books/best-sellers/",
+  "list_date": "2026-12-13",
+  "lists": [
+    {
+      "list": "picture-books",
+      "name": "Children's Picture Books",
+      "name_ko": "그림책",
+      "ages": ["baby", "toddler"],
+      "genres": ["picture"],
+      "url": "https://www.nytimes.com/books/best-sellers/picture-books/",
+      "books": [
+        {
+          "rank": 1,
+          "title": "THE BAKERY DRAGON AND THE GIANT COOKIE",
+          "author": "by Devin Elle Kurtz",
+          "publisher": "Knopf",
+          "description": "While delivering Christmas cookies in a snowstorm, Ember the dragon is blown off course down the chimney of a cantankerous giant. (Ages 4 to 8)",
+          "weeks": 4,
+          "isbn13": "9798217450152",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9798217450152.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/picture-books#QmVzdFNlbGxlckJvb2s6LTk3OTgyMTc0NTAxNTI="
+        },
+        {
+          "rank": 2,
+          "title": "HOW TO CATCH A REINDEER",
+          "author": "by Alice Walstead. Illustrated by Andy Elkerton",
+          "publisher": "Sourcebooks Wonderland",
+          "description": "The Catch Club Kids attempt to nab Comet the reindeer. (Ages 4 to 8)",
+          "weeks": 16,
+          "isbn13": "9781728276137",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9781728276137.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/picture-books#QmVzdFNlbGxlckJvb2s6LTk3ODE3MjgyNzYxMzc="
+        },
+        {
+          "rank": 3,
+          "title": "SEE YOU LATER, ALLIGATOR!",
+          "author": "by Sally Hopgood. Illustrated by Emma Levey",
+          "publisher": "Sky Pony",
+          "description": "A departing tortoise says goodbye to all his animal friends. (Ages 3 to 6)",
+          "weeks": 46,
+          "isbn13": "9781510704848",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9781510704848.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/picture-books#QmVzdFNlbGxlckJvb2s6LTk3ODE1MTA3MDQ4NDg="
+        },
+        {
+          "rank": 4,
+          "title": "JALEN PLAYS IT ALL",
+          "author": "by Jalen Brunson. Illustrated by Neely Daggett",
+          "publisher": "Feiwel & Friends",
+          "description": "Jalen tries many different sports before playing basketball. (Ages 4 to 8)",
+          "weeks": 1,
+          "isbn13": "9781250456984",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9781250456984.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/picture-books#QmVzdFNlbGxlckJvb2s6LTk3ODEyNTA0NTY5ODQ="
+        },
+        {
+          "rank": 5,
+          "title": "IS THIS A PLUM?",
+          "author": "by Dan Ojari and Finn Ojari",
+          "publisher": "Random House",
+          "description": "Images aren’t quite what they seem to be. (Ages 3 to 7)",
+          "weeks": 2,
+          "isbn13": "9798217223138",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9798217223138.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/picture-books#QmVzdFNlbGxlckJvb2s6LTk3OTgyMTcyMjMxMzg="
+        },
+        {
+          "rank": 6,
+          "title": "DON'T LET THE PIGEON DRIVE THE SLEIGH!",
+          "author": "by Mo Willems",
+          "publisher": "Union Square Kids",
+          "description": "The pigeon has his sights set on driving Santa's sleigh. (Ages 3 to 5)",
+          "weeks": 35,
+          "isbn13": "9781454952770",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9781454952770.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/picture-books#QmVzdFNlbGxlckJvb2s6LTk3ODE0NTQ5NTI3NzA="
+        },
+        {
+          "rank": 7,
+          "title": "HOW TO CATCH AN ELF",
+          "author": "by Adam Wallace. Illustrated by Andy Elkerton",
+          "publisher": "Sourcebooks Jabberwocky",
+          "description": "A tiny narrator dodges traps while making the Christmas rounds. (Ages 3 to 6)",
+          "weeks": 54,
+          "isbn13": "9781492646310",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9781492646310.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/picture-books#QmVzdFNlbGxlckJvb2s6LTk3ODE0OTI2NDYzMTA="
+        },
+        {
+          "rank": 8,
+          "title": "DASHER",
+          "author": "by Matt Tavares",
+          "publisher": "Candlewick",
+          "description": "The origin story of Dasher, the first of Santa's flying reindeer. (Ages 4 to 8)",
+          "weeks": 11,
+          "isbn13": "9781536201376",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9781536201376.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/picture-books#QmVzdFNlbGxlckJvb2s6LTk3ODE1MzYyMDEzNzY="
+        },
+        {
+          "rank": 9,
+          "title": "DR. SEUSS'S HOW THE GRINCH STOLE CHRISTMAS... ACCORDING TO MAX!",
+          "author": "by Alastair Heim. Illustrated by Aristides Ruiz",
+          "publisher": "Random House",
+          "description": "The Grinch’s dog, Max, tells his side of the story. (Ages 5 to 9)",
+          "weeks": 4,
+          "isbn13": "9798217228072",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9798217228072.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/picture-books#QmVzdFNlbGxlckJvb2s6LTk3OTgyMTcyMjgwNzI="
+        },
+        {
+          "rank": 10,
+          "title": "THE TOAST OF THE TOWN",
+          "author": "by Jory John. Illustrated by Pete Oswald",
+          "publisher": "HarperCollins",
+          "description": "An obliging slice of toast helps the citizens of Breadsburg. (Ages 4 to 8)",
+          "weeks": 3,
+          "isbn13": "9780063589834",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9780063589834.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/picture-books#QmVzdFNlbGxlckJvb2s6LTk3ODAwNjM1ODk4MzQ="
+        }
+      ]
+    },
+    {
+      "list": "childrens-middle-grade-hardcover",
+      "name": "Children's Middle Grade Hardcover",
+      "name_ko": "초등 중·고학년",
+      "ages": ["elem_mid", "elem_high"],
+      "genres": ["literature"],
+      "url": "https://www.nytimes.com/books/best-sellers/childrens-middle-grade-hardcover/",
+      "books": [
+        {
+          "rank": 1,
+          "title": "THE COMPLETE COOKBOOK FOR YOUNG CHEFS",
+          "author": "by America's Test Kitchen Kids",
+          "publisher": "Sourcebooks Jabberwocky",
+          "description": "Over 100 kid-tested recipes from America's Test Kitchen. (Ages 8 and up)",
+          "weeks": 297,
+          "isbn13": "9781492670025",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9781492670025.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/childrens-middle-grade-hardcover#QmVzdFNlbGxlckJvb2s6LTk3ODE0OTI2NzAwMjU="
+        },
+        {
+          "rank": 2,
+          "title": "THE WILD ZONE",
+          "author": "by Rick Riordan and Annabelle Oh",
+          "publisher": "Random House",
+          "description": "Campers venture into the forest’s forbidden Wild Zone. (Ages 10 to 14)",
+          "weeks": 9,
+          "isbn13": "9798217445981",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9798217445981.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/childrens-middle-grade-hardcover#QmVzdFNlbGxlckJvb2s6LTk3OTgyMTc0NDU5ODE="
+        },
+        {
+          "rank": 3,
+          "title": "THE COMPLETE BAKING BOOK FOR YOUNG CHEFS",
+          "author": "by America's Test Kitchen Kids",
+          "publisher": "Sourcebooks Explore",
+          "description": "One hundred plus kid-tested baking recipes. (Ages 8 to 12)",
+          "weeks": 86,
+          "isbn13": "9781492677697",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9781492677697.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/childrens-middle-grade-hardcover#QmVzdFNlbGxlckJvb2s6LTk3ODE0OTI2Nzc2OTc="
+        },
+        {
+          "rank": 4,
+          "title": "BUILDING 903",
+          "author": "by Lois Lowry",
+          "publisher": "Clarion",
+          "description": "Tessa delves into the mystery of her missing twin brother, Theo. (Ages 8 to 12)",
+          "weeks": 9,
+          "isbn13": "9780063515109",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9780063515109.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/childrens-middle-grade-hardcover#QmVzdFNlbGxlckJvb2s6LTk3ODAwNjM1MTUxMDk="
+        },
+        {
+          "rank": 5,
+          "title": "THE WHEEL OF THE YEAR",
+          "author": "by Fiona Cook. Illustrated by Jessica Roux",
+          "publisher": "Andrews McMeel",
+          "description": "An interactive guide to ancient, nature-based holidays and customs. (Ages 8 to 12)",
+          "weeks": 4,
+          "isbn13": "9781524874803",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9781524874803.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/childrens-middle-grade-hardcover#QmVzdFNlbGxlckJvb2s6LTk3ODE1MjQ4NzQ4MDM="
+        },
+        {
+          "rank": 6,
+          "title": "GAME OF PETS: THE BOY WHO KNEW TOO MUCH",
+          "author": "by Aaron Blabey",
+          "publisher": "Odd Dot",
+          "description": "An 11-year-old named Griff is Earth’s last hope against an extraterrestrial threat. (Ages 8 to 12)",
+          "weeks": 9,
+          "isbn13": "9781250424990",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9781250424990.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/childrens-middle-grade-hardcover#QmVzdFNlbGxlckJvb2s6LTk3ODEyNTA0MjQ5OTA="
+        },
+        {
+          "rank": 7,
+          "title": "LICORICE",
+          "author": "by Kara LaReau. Illustrated by Kelly Murphy",
+          "publisher": "Scholastic",
+          "description": "Kitty feels like she's living in the shadow of Max's former cat, Licorice. (Ages 8 to 12)",
+          "weeks": 6,
+          "isbn13": "9781546185949",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9781546185949.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/childrens-middle-grade-hardcover#QmVzdFNlbGxlckJvb2s6LTk3ODE1NDYxODU5NDk="
+        },
+        {
+          "rank": 8,
+          "title": "THE OFFICIAL HARRY POTTER COOKBOOK",
+          "author": "by Joanna Farrow",
+          "publisher": "Scholastic",
+          "description": "Forty plus recipes inspired by the films. (Ages 8 to 12)",
+          "weeks": 19,
+          "isbn13": "9781338893076",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9781338893076.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/childrens-middle-grade-hardcover#QmVzdFNlbGxlckJvb2s6LTk3ODEzMzg4OTMwNzY="
+        },
+        {
+          "rank": 9,
+          "title": "WOMBAT WAITING",
+          "author": "by Katherine Applegate",
+          "publisher": "Storytide",
+          "description": "A homeless pup patiently waits for her “special person.” (Ages 8 to 12)",
+          "weeks": 29,
+          "isbn13": "9780063221178",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9780063221178.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/childrens-middle-grade-hardcover#QmVzdFNlbGxlckJvb2s6LTk3ODAwNjMyMjExNzg="
+        },
+        {
+          "rank": 10,
+          "title": "KIKI'S DELIVERY SERVICE",
+          "author": "by Eiko Kadono. Illustrated by Yuta Onoda",
+          "publisher": "Delacorte",
+          "description": "When Kiki turns 13, she follows the witches’ tradition of living in another town for a year, the seaside village of Koriko; translated by Emily Balistrieri. (Ages 8 to 12)",
+          "weeks": 13,
+          "isbn13": "9798217236558",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9798217236558.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/childrens-middle-grade-hardcover#QmVzdFNlbGxlckJvb2s6LTk3OTgyMTcyMzY1NTg="
+        }
+      ]
+    },
+    {
+      "list": "young-adult-hardcover",
+      "name": "Young Adult Hardcover",
+      "name_ko": "청소년",
+      "ages": ["middle", "high"],
+      "genres": ["literature"],
+      "url": "https://www.nytimes.com/books/best-sellers/young-adult-hardcover/",
+      "books": [
+        {
+          "rank": 1,
+          "title": "TRUST FALL",
+          "author": "by Lynn Painter",
+          "publisher": "Simon & Schuster",
+          "description": "As a condition of a surprise inheritance, a small-town Nebraskan girl and her family move to New York City. (Ages 14 and up)",
+          "weeks": 9,
+          "isbn13": "9798347100217",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9798347100217.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/young-adult-hardcover#QmVzdFNlbGxlckJvb2s6LTk3OTgzNDcxMDAyMTc="
+        },
+        {
+          "rank": 2,
+          "title": "THE SIXTH FACTION",
+          "author": "by Veronica Roth",
+          "publisher": "HarperCollins",
+          "description": "When Beatrice Prior’s choosing ceremony is interrupted by rebels, her life is changed. (Ages 13 and up)",
+          "weeks": 8,
+          "isbn13": "9780063462540",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9780063462540.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/young-adult-hardcover#QmVzdFNlbGxlckJvb2s6LTk3ODAwNjM0NjI1NDA="
+        },
+        {
+          "rank": 3,
+          "title": "THE UNORDINARY BOOK OF IDEAS",
+          "author": "by Half-Asleep Chris",
+          "publisher": "DK Children",
+          "description": "Fifty-plus arts and crafts projects that can be made from everyday materials. (Ages 12 and up)",
+          "weeks": 1,
+          "isbn13": "9798217308156",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9798217308156.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/young-adult-hardcover#QmVzdFNlbGxlckJvb2s6LTk3OTgyMTczMDgxNTY="
+        },
+        {
+          "rank": 4,
+          "title": "THE WAY THINGS WORK: NEWLY REVISED EDITION",
+          "author": "by David Macaulay",
+          "publisher": "Clarion",
+          "description": "A look at how technology impacts our lives. (Ages 11 to 15)",
+          "weeks": 21,
+          "isbn13": "9780544824386",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9780544824386.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/young-adult-hardcover#QmVzdFNlbGxlckJvb2s6LTk3ODA1NDQ4MjQzODY="
+        },
+        {
+          "rank": 5,
+          "title": "THE LAST KING OF FAERIE",
+          "author": "by Cassandra Clare",
+          "publisher": "Knopf",
+          "description": "When Drusilla Blackthorn is kidnapped by Prince Ash Morgenstern and taken to the land of Faerie, she uncovers a dangerous plot. (Ages 14 and up)",
+          "weeks": 4,
+          "isbn13": "9780593903476",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9780593903476.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/young-adult-hardcover#QmVzdFNlbGxlckJvb2s6LTk3ODA1OTM5MDM0NzY="
+        },
+        {
+          "rank": 6,
+          "title": "WINGS OF REVERIE",
+          "author": "by Anna Bright",
+          "publisher": "Random House/Disney",
+          "description": "Periwinkle and Weaver embark on a quest to find the magic tools to save the Pixie Dust Tree. (Ages 12 and up)",
+          "weeks": 17,
+          "isbn13": "9798217453269",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9798217453269.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/young-adult-hardcover#QmVzdFNlbGxlckJvb2s6LTk3OTgyMTc0NTMyNjk="
+        },
+        {
+          "rank": 7,
+          "title": "SCORPION DEEP",
+          "author": "by CG Drews",
+          "publisher": "Feiwel & Friends",
+          "description": "Jonathan Covey performs a ritual that awakens the god Scorpion Deep, which he later regrets. (Ages 13 to 18)",
+          "weeks": 5,
+          "isbn13": "9781250376312",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9781250376312.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/young-adult-hardcover#QmVzdFNlbGxlckJvb2s6LTk3ODEyNTAzNzYzMTI="
+        },
+        {
+          "rank": 8,
+          "title": "OUR STRANGE DUET",
+          "author": "by Erin A. Craig",
+          "publisher": "Delacorte",
+          "description": "Christine Daaé is visited by the Opera Ghost. Inspired by “The Phantom of the Opera.” (Ages 12 and up)",
+          "weeks": 12,
+          "isbn13": "9798217124183",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9798217124183.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/young-adult-hardcover#QmVzdFNlbGxlckJvb2s6LTk3OTgyMTcxMjQxODM="
+        },
+        {
+          "rank": 9,
+          "title": "SHARPEST COURT",
+          "author": "by Kiera Azar",
+          "publisher": "Storytide",
+          "description": "In this sequel to “Thorn Season” Alissa navigates the political landscape of the kingdom of Ansora. (Ages 14 and up)",
+          "weeks": 4,
+          "isbn13": "9780063516489",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9780063516489.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/young-adult-hardcover#QmVzdFNlbGxlckJvb2s6LTk3ODAwNjM1MTY0ODk="
+        },
+        {
+          "rank": 10,
+          "title": "HEARTLESS",
+          "author": "by Marissa Meyer",
+          "publisher": "Feiwel & Friends",
+          "description": "Cath is a baker who becomes Wonderland’s hectoring Queen of Hearts. (Ages 12 to 18)",
+          "weeks": 26,
+          "isbn13": "9781250438843",
+          "cover_url": "https://static01.nyt.com/bestsellers/images/9781250438843.jpg",
+          "url": "https://www.nytimes.com/books/best-sellers/2026/12/13/young-adult-hardcover#QmVzdFNlbGxlckJvb2s6LTk3ODEyNTA0Mzg4NDM="
+        }
+      ]
+    }
+  ]
+}
