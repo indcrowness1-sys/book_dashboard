@@ -99,8 +99,15 @@ def main() -> int:
     check(all(b["author"].strip() for b in books), "저자 빈 값 없음")
     check(all(isinstance(b["year"], int) and 1900 <= b["year"] <= 2027 for b in books), "출간연도 범위 정상(1900~2027)")
 
-    cover_ok = sum(1 for b in books if b["cover_url"].startswith("https://covers.openlibrary.org/"))
+    cover_ok = sum(1 for b in books if b["cover_url"].startswith("https://"))
     check(cover_ok / len(books) > 0.9, f"표지 URL 보유 {cover_ok}/{len(books)} (90% 이상)")
+
+    dom_books = [b for b in books if b["origin"] == "domestic"]
+    check(len(dom_books) > 200, f"국내 도서 {len(dom_books)}권 수집")
+    check(all(b.get("loan_count") for b in dom_books), "국내 도서 대출횟수 값 존재")
+    check(all(b.get("cover_url", "").startswith("https://") for b in dom_books), "국내 도서 표지 URL 정상")
+    check(data["sources"]["data4library"]["enabled"] and data["sources"]["data4library"]["books"] == len(dom_books),
+          "소스 요약의 국내 권수 일치")
 
     labels_age = {a["key"]: a["label"] for a in data["ages"]}
     labels_genre = {g["key"]: g["label"] for g in data["genres"]}
@@ -182,11 +189,19 @@ def main() -> int:
                        if "harry" in (b["title"] + " " + b["author"] + " " + " ".join(b["subjects"]) + " " + b["isbn"]).lower())
     check(n_harry == expect_harry, f"검색('harry') {n_harry}권 = 기대값 {expect_harry}")
 
-    # 필터: 국내(비어 있음) → 0권, 안내 문구 존재
-    ctx.eval("H.state.q=''; H.state.origin='domestic';")
+    # 필터: 국내
+    ctx.eval("H.state.q=''; H.state.origin='domestic'; H.state.sort='popularity';")
     n_dom = int(ctx.eval("D.books.filter(H.matches).length"))
-    check(n_dom == 0, "국내 필터: 키 미연결 상태에서 0권")
-    check("도서관 정보나루" in html and "자동" in html, "국내 탭 안내 문구 포함")
+    expect_dom = sum(1 for b in books if b["origin"] == "domestic")
+    check(n_dom == expect_dom and n_dom > 0, f"국내 필터 {n_dom}권 = 기대값 {expect_dom}")
+
+    # 필터: 국내 + 초등 저학년 + 과학
+    ctx.eval("H.state.age='elem_low'; H.state.genre='science';")
+    n_dom_cell = int(ctx.eval("D.books.filter(H.matches).length"))
+    expect_dom_cell = sum(1 for b in books if b["origin"] == "domestic"
+                          and "elem_low" in b["ages"] and "science" in b["genres"])
+    check(n_dom_cell == expect_dom_cell and n_dom_cell > 0,
+          f"국내·초등 저학년·과학 {n_dom_cell}권 = 기대값 {expect_dom_cell}")
 
     # 정렬: 연도
     ctx.eval("H.state.origin='all'; H.state.sort='year';")
@@ -200,10 +215,13 @@ def main() -> int:
     check(all(r is not None for r in ratings) and ratings == sorted(ratings, reverse=True),
           f"평점 정렬 내림차순 {ratings}")
 
-    # 정렬: 인기
-    ctx.eval("H.state.sort='popularity';")
-    pops = json.loads(ctx.eval("JSON.stringify(H.sortList(D.books).slice(0,5).map(function(b){return b.popularity;}))"))
-    check(pops == sorted(pops, reverse=True), f"인기 정렬 내림차순 {pops[:3]}...")
+    # 정렬: 인기 (출처별 백분위 pop_norm 기준)
+    ctx.eval("H.state.age='all'; H.state.genre='all'; H.state.origin='all'; H.state.sort='popularity';")
+    norms = json.loads(ctx.eval("JSON.stringify(H.sortList(D.books).slice(0,8).map(function(b){return b.pop_norm;}))"))
+    check(all(n is not None for n in norms) and norms == sorted(norms, reverse=True),
+          f"인기 정렬(출처별 백분위) 내림차순 {norms[:3]}...")
+    mixed = json.loads(ctx.eval("JSON.stringify(H.sortList(D.books).slice(0,30).map(function(b){return b.origin;}))"))
+    check("domestic" in mixed and "overseas" in mixed, "인기 정렬에서 국내·해외가 함께 섞임")
 
     # CSV
     # CSV
@@ -211,7 +229,7 @@ def main() -> int:
     check(ctx.eval('H.csvCell(\'he said "hi"\')') == '"he said ""hi"""', "CSV: 큰따옴표 이스케이프")
     check(ctx.eval("H.csvCell('line1'+String.fromCharCode(10)+'line2')") == '"line1\nline2"', "CSV: 줄바꿈 셀 따옴표 처리")
     cols = int(ctx.eval("H.rowFor(D.books[0], 0).length"))
-    check(cols == 14, f"CSV 열 {cols}개 (순위·제목·저자·연도·연령·장르·구분·평점·평가수·ISBN·표지·OL·교보·예스24)")
+    check(cols == 16, f"CSV 열 {cols}개 (순위·제목·저자·연도·연령·장르·구분·평점·평가수·ISBN·표지·OL·교보·예스24·출판사·대출횟수)")
     check("\\uFEFF" in html, "CSV에 UTF-8 BOM 추가 (엑셀 한글 깨짐 방지)")
 
     # 내보내기 문구/버튼
@@ -279,7 +297,10 @@ def smoke_test(data: dict, script: str) -> None:
         ctx.eval("H.state.age='all'; H.state.origin='domestic'; H.apply();")
         empty_hidden = ctx.eval("document.getElementById('empty').hidden")
         grid_hidden = ctx.eval("document.getElementById('grid').hidden")
-        check(empty_hidden is False and grid_hidden is True, "국내 탭: 빈 상태 안내 표시, 목록 숨김")
+        dom_cards = int(ctx.eval("(function(){var h=document.getElementById('grid').innerHTML;return h.split('class=\"card').length-1;})()"))
+        check(empty_hidden is True and grid_hidden is False and dom_cards > 0,
+              f"국내 탭: 카드 {dom_cards}개 렌더링 (빈 상태 아님)")
+        check('🇰🇷 국내' in ctx.eval("document.getElementById('grid').innerHTML"), "국내 카드에 국내 배지 표시")
     except Exception as exc:  # noqa: BLE001
         check(False, f"렌더링 실행 실패: {exc}")
 

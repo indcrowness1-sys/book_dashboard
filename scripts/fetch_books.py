@@ -54,15 +54,18 @@ NYT_LIST_URL = "https://api.nytimes.com/svc/books/v3/lists/current/{list}.json"
 
 USER_AGENT = "BooksDashboard/1.0 (personal reading dashboard; contact: local)"
 
+# 바로 직전 http_get_json 호출이 캐시에서 끝났는지 (캐시면 쉬는 시간을 줄인다)
+_CACHE_HIT = False
+
 # ---------------------------------------------------------------------------
 # 1. 연령대 · 장르 정의 (대시보드 필터와 1:1로 맞춘 키)
 # ---------------------------------------------------------------------------
 
 AGE_GROUPS = [
     {"key": "all",       "label": "전체",                 "short": "전체"},
-    {"key": "baby",      "label": "영유아(0~5세)",         "short": "영유아", "d4l_age": "6"},
-    {"key": "toddler",   "label": "유아(6~7세)",           "short": "유아",   "d4l_age": "8"},
-    {"key": "elem_low",  "label": "초등 저학년(8~9세)",    "short": "초등 저학년", "d4l_age": "a8"},
+    {"key": "baby",      "label": "영유아(0~5세)",         "short": "영유아", "d4l_age": "0"},
+    {"key": "toddler",   "label": "유아(6~7세)",           "short": "유아",   "d4l_age": "6"},
+    {"key": "elem_low",  "label": "초등 저학년(8~9세)",    "short": "초등 저학년", "d4l_age": "8"},
     {"key": "elem_mid",  "label": "초등 중학년(10~11세)",  "short": "초등 중학년", "d4l_age": "a10"},
     {"key": "elem_high", "label": "초등 고학년(12~13세)",  "short": "초등 고학년", "d4l_age": "a12"},
     {"key": "middle",    "label": "중등(14~16세)",         "short": "중등",   "d4l_age": "a14"},
@@ -92,11 +95,25 @@ ORIGINS = [
 KDC_TO_GENRE = {
     "3": "history",     # 사회과학
     "4": "science",     # 자연과학 (수학은 41x 로 따로)
+    "5": "science",     # 기술과학 (어린이 과학·의학·생활과학)
     "6": "arts",        # 예술
     "7": "english",     # 언어
     "8": "literature",  # 문학
     "9": "history",     # 역사
 }
+
+# 연령대별로 호출할 KDC 대분류와 페이지 수.
+# 500건/일 호출 한도 안에서 장르가 고르게 차도록 문학·자연과학은 2페이지씩 받는다.
+D4L_KDC_PAGES = [
+    ("8", 2),   # 문학
+    ("4", 2),   # 자연과학 (수학 41x 포함)
+    ("3", 1),   # 사회과학
+    ("5", 1),   # 기술과학
+    ("6", 1),   # 예술
+    ("7", 1),   # 언어
+    ("9", 1),   # 역사
+]
+D4L_PAGE_SIZE = 100
 
 # ---------------------------------------------------------------------------
 # 2. Open Library 검색 쿼리 매트릭스
@@ -226,13 +243,17 @@ NYT_LISTS = [
 def http_get_json(url: str, cache_name: str | None = None, refresh: bool = False,
                   offline: bool = False, retries: int = 4) -> dict | None:
     """JSON GET. cache_name 이 있으면 data/cache/ 에 원본을 저장/재사용한다."""
+    global _CACHE_HIT
+    _CACHE_HIT = False
     if cache_name:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         cache_path = CACHE_DIR / cache_name
         if cache_path.exists() and not refresh:
             try:
                 with cache_path.open("r", encoding="utf-8") as fp:
-                    return json.load(fp)
+                    data = json.load(fp)
+                _CACHE_HIT = True
+                return data
             except (OSError, json.JSONDecodeError):
                 pass
         if offline:
@@ -240,9 +261,10 @@ def http_get_json(url: str, cache_name: str | None = None, refresh: bool = False
 
     last_error = None
     for attempt in range(1, retries + 1):
+        # 도서관 정보나루는 Accept: application/json 을 보내면 406을 돌려준다. */* 로 통일.
         req = urllib.request.Request(url, headers={
             "User-Agent": USER_AGENT,
-            "Accept": "application/json",
+            "Accept": "*/*",
         })
         try:
             with urllib.request.urlopen(req, timeout=40) as resp:
@@ -584,7 +606,7 @@ def fetch_openlibrary(refresh: bool, offline: bool, limit_scale: float) -> tuple
         print(f"  [{idx:02d}/{total}] {AGE_BY_KEY[spec['age']]['short']:>6} · "
               f"{GENRE_BY_KEY[spec['genre']]['label']:<6} → {len(docs):>3}건 "
               f"(신규 {new_count:>2}, 제외 {dropped:>2})")
-        time.sleep(0.5)
+        time.sleep(0.02 if _CACHE_HIT else 0.5)
 
     print(f"Open Library 완료: 작품 {len(books)}권, 실패 쿼리 {failed}개")
     return books, stats, [s for s in stats if s["found"] == 0]
@@ -605,10 +627,23 @@ def d4l_genres(class_no: str, age: str) -> list:
         return ["science"]
     genre = KDC_TO_GENRE.get(major)
     out = [genre] if genre else []
-    # 영유아·유아의 문학류는 그림책으로도 분류
-    if genre == "literature" and age in ("baby", "toddler"):
+    # 영유아(0~5세) 인기대출 문학류는 유아자료실 그림책 서가라 그림책으로도 분류한다.
+    # (유아(6~7세)부터는 만화·동화가 섞여 들어와 그림책으로 보기 어렵다.)
+    if genre == "literature" and age == "baby":
         out.append("picture")
     return out
+
+
+def d4l_subjects(class_nm: str, publisher: str) -> list:
+    """KDC 분류명("문학 > 한국문학 > 한국문학")을 주제어 칩으로 쓸 수 있게 다듬는다."""
+    out = []
+    for part in str(class_nm or "").split(">"):
+        part = re.sub(r"\s+", " ", part).strip()
+        if part and part not in out:
+            out.append(part)
+    if publisher and publisher not in out:
+        out.append(publisher)
+    return out[:6]
 
 
 def normalize_d4l(doc: dict, age: str) -> dict | None:
@@ -621,6 +656,8 @@ def normalize_d4l(doc: dict, age: str) -> dict | None:
         year = int(str(doc.get("publication_year") or "")[:4])
     except (TypeError, ValueError):
         year = None
+    if not year or not (1900 <= year <= date.today().year + 1):
+        return None  # 출간연도가 없거나 깨진 레코드는 순위·연도 정렬에 쓸 수 없어 제외
     cover = (doc.get("bookImageURL") or "").strip()
     if cover.startswith("http://"):
         cover = "https://" + cover[len("http://"):]
@@ -629,9 +666,12 @@ def normalize_d4l(doc: dict, age: str) -> dict | None:
         loan_count = int(doc.get("loan_count") or 0)
     except (TypeError, ValueError):
         loan_count = 0
-    genres = d4l_genres(str(doc.get("class_no") or ""), age)
-    author = (doc.get("authors") or "").strip() or "저자 미상"
+    class_no = str(doc.get("class_no") or "").strip()
+    class_nm = str(doc.get("class_nm") or "").strip()
+    genres = d4l_genres(class_no, age)
+    author = re.sub(r"\s+", " ", str(doc.get("authors") or "")).strip() or "저자 미상"
     publisher = (doc.get("publisher") or "").strip()
+    vol = str(doc.get("vol") or "").strip()
     return {
         "id": "d4l-" + (isbn or hashlib.md5((title + author).encode()).hexdigest()[:12]),
         "source": "data4library",
@@ -649,9 +689,13 @@ def normalize_d4l(doc: dict, age: str) -> dict | None:
         "want_to_read_count": 0,
         "edition_count": 0,
         "loan_count": loan_count,
+        "class_no": class_no,
+        "class_nm": class_nm,
+        "vol": vol,
         "popularity": float(loan_count),
-        "subjects": [s for s in [publisher] if s],
+        "subjects": d4l_subjects(class_nm, publisher),
         "openlibrary_url": "",
+        "d4l_url": (doc.get("bookDtlUrl") or "").strip(),
         "ages": [age],
         "genres": genres,
         "nyt_rank": None,
@@ -660,41 +704,53 @@ def normalize_d4l(doc: dict, age: str) -> dict | None:
 
 
 def fetch_data4library(api_key: str, refresh: bool, offline: bool) -> tuple[list, str]:
-    """연령대별 인기대출도서를 받아 국내 도서 목록을 만든다."""
-    print("도서관 정보나루: 국내 인기대출도서 조회")
+    """연령대 × KDC 대분류별 인기대출도서를 받아 국내 도서 목록을 만든다.
+
+    호출 수 = 연령 7 × (문학 2 + 자연과학 2 + 사회/기술/예술/언어/역사 1) = 63회로,
+    정보나루 일일 한도(500회) 안에서 장르가 고르게 차도록 짰다.
+    """
+    print("도서관 정보나루: 연령별·장르별 국내 인기대출도서 조회")
     end = date.today()
     start = end - timedelta(days=365)
     books: dict[str, dict] = {}
     note = ""
     ok_calls = 0
-    for age in AGE_GROUPS:
-        if age["key"] == "all":
-            continue
+    failed_calls = 0
+    rows_seen = 0
+    cells = [(a, kdc, page) for a in AGE_GROUPS if a["key"] != "all"
+             for kdc, pages in D4L_KDC_PAGES for page in range(1, pages + 1)]
+    total_cells = len(cells)
+    for idx, (age, kdc, page_no) in enumerate(cells, 1):
         params = {
             "authKey": api_key,
             "format": "json",
             "startDt": start.isoformat(),
             "endDt": end.isoformat(),
             "age": age.get("d4l_age", ""),
-            "pageNo": 1,
-            "pageSize": 50,
+            "kdc": kdc,
+            "pageNo": page_no,
+            "pageSize": D4L_PAGE_SIZE,
         }
         url = D4L_LOAN_URL + "?" + urllib.parse.urlencode(params)
-        cname = cache_key("d4l", params=params)
+        cname = cache_key("d4l", params={k: v for k, v in params.items() if k != "authKey"})
         data = http_get_json(url, cache_name=cname, refresh=refresh, offline=offline)
         if not data:
+            failed_calls += 1
             continue
-        docs = ((data.get("response") or {}).get("docs") or [])
+        resp = data.get("response") or {}
+        docs = resp.get("docs") or []
         if isinstance(docs, dict):  # 오류 응답
             note = str(docs.get("errMsg") or docs)[:200]
+            failed_calls += 1
             continue
         ok_calls += 1
         for row in docs:
             doc = row.get("doc") if isinstance(row, dict) and "doc" in row else row
             if not isinstance(doc, dict):
                 continue
+            rows_seen += 1
             book = normalize_d4l(doc, age["key"])
-            if not book:
+            if not book or not book["genres"]:
                 continue
             existing = books.get(book["id"])
             if existing:
@@ -703,13 +759,21 @@ def fetch_data4library(api_key: str, refresh: bool, offline: bool) -> tuple[list
                 for g in book["genres"]:
                     if g not in existing["genres"]:
                         existing["genres"].append(g)
+                existing["loan_count"] = max(existing.get("loan_count") or 0, book.get("loan_count") or 0)
                 existing["popularity"] = max(existing["popularity"], book["popularity"])
             else:
                 books[book["id"]] = book
-        time.sleep(0.4)
+        print(f"  [{idx:02d}/{total_cells}] {AGE_BY_KEY[age['key']]['short']:>6} · KDC {kdc} "
+              f"p{page_no} → {len(docs):>3}건 (누적 {len(books)}권)")
+        time.sleep(0.02 if _CACHE_HIT else 0.25)
     if ok_calls == 0:
         note = note or "응답을 받지 못했습니다. 인증키 승인 상태와 네트워크를 확인하세요."
-    print(f"도서관 정보나루 완료: {len(books)}권 (성공 호출 {ok_calls}회)")
+    elif failed_calls:
+        note = f"일부 호출({failed_calls}/{total_cells})이 실패했습니다. 다음 실행에서 다시 채웁니다."
+    else:
+        note = (f"공공도서관 인기대출도서 {start.isoformat()}~{end.isoformat()} 기준 "
+                f"(연령 7 × 장르 7 조회).")
+    print(f"도서관 정보나루 완료: {len(books)}권 (성공 호출 {ok_calls}회 · 수집 행 {rows_seen})")
     return list(books.values()), note
 
 
@@ -862,7 +926,7 @@ def finalize(books: dict[str, dict]) -> list:
     unique = []
     for b in out:
         k = (re.sub(r"[^0-9a-z가-힣]", "", b["title"].lower()),
-             b["author"].split(",")[0].strip().lower())
+             re.sub(r"[^0-9a-z가-힣]", "", b["author"].lower()))
         if k in seen:
             keep = seen[k]
             for a in b["ages"]:
@@ -871,11 +935,30 @@ def finalize(books: dict[str, dict]) -> list:
             for g in b["genres"]:
                 if g not in keep["genres"]:
                     keep["genres"].append(g)
+            if b.get("loan_count") and b["loan_count"] > (keep.get("loan_count") or 0):
+                keep["loan_count"] = b["loan_count"]
+            keep["popularity"] = max(keep["popularity"], b["popularity"])
             continue
         seen[k] = b
         unique.append(b)
     out = unique
 
+    for b in out:
+        order = [a["key"] for a in AGE_GROUPS]
+        b["ages"].sort(key=lambda k: order.index(k) if k in order else 99)
+
+    # 국내(대출 횟수)와 해외(자체 인기 점수)는 단위가 달라 그대로 섞으면
+    # 해외 도서가 전부 위로 올라온다. 출처 안에서의 백분위(pop_norm)로 균형을 맞춘다.
+    by_origin: dict[str, list] = {}
+    for b in out:
+        by_origin.setdefault(b.get("origin") or "overseas", []).append(b)
+    for group in by_origin.values():
+        group.sort(key=lambda x: (-x["popularity"], x["title"].lower()))
+        n = len(group)
+        for i, b in enumerate(group):
+            b["pop_norm"] = round(1 - (i / max(1, n - 1)), 4)
+
+    out.sort(key=lambda x: (-x.get("pop_norm", 0), -x["popularity"], x["title"].lower()))
     for rank, b in enumerate(out, 1):
         b["popularity_rank"] = rank
     return out
@@ -951,6 +1034,8 @@ def main() -> int:
     parser.add_argument("--refresh", action="store_true", help="캐시를 무시하고 새로 받기")
     parser.add_argument("--offline", action="store_true", help="캐시만 사용")
     parser.add_argument("--limit", type=float, default=1.0, help="쿼리별 limit 배율 (기본 1.0)")
+    parser.add_argument("--only-domestic", action="store_true",
+                        help="Open Library는 캐시만 쓰고 도서관 정보나루만 새로 받기")
     args = parser.parse_args()
 
     d4l_key = os.environ.get("DATA4LIBRARY_API_KEY", "").strip()
@@ -958,7 +1043,8 @@ def main() -> int:
 
     started = time.time()
     ol_books, query_stats, zero_queries = fetch_openlibrary(
-        refresh=args.refresh, offline=args.offline, limit_scale=args.limit)
+        refresh=args.refresh, offline=args.offline or args.only_domestic,
+        limit_scale=args.limit)
     books = dict(ol_books)
 
     d4l_books, d4l_note = ([], "도서관 정보나루 API 키 연결 시 자동 업데이트됩니다. "
@@ -970,7 +1056,7 @@ def main() -> int:
 
     nyt_books, nyt_note = ([], "NYT_API_KEY 환경변수가 없어 뉴욕타임스 베스트셀러는 아직 비어 있습니다. "
                               "키를 연결하고 스크립트를 다시 실행하면 자동으로 채워집니다.")
-    if nyt_key:
+    if nyt_key and not args.only_domestic:
         nyt_books, nyt_note = fetch_nyt(nyt_key, args.refresh, args.offline)
         merge_nyt(books, nyt_books)
 
@@ -994,7 +1080,9 @@ def main() -> int:
             "enabled": bool(d4l_key),
             "label": "도서관 정보나루",
             "books": domestic,
-            "note": d4l_note if not d4l_key or domestic == 0 else "국내 인기대출도서를 수집했습니다.",
+            "note": d4l_note if d4l_key else (
+                "도서관 정보나루 API 키 연결 시 자동 업데이트됩니다. "
+                "(DATA4LIBRARY_API_KEY 환경변수를 설정하고 scripts/fetch_books.py를 다시 실행하세요.)"),
             "url": "https://data4library.kr",
         },
         "nyt": {
