@@ -16,7 +16,7 @@
 | `index.html` | 대시보드 화면. 같은 폴더의 `data/books_v2.js`(또는 `data/books_v2.json`)를 읽습니다. |
 | `python3 scripts/serve.py` | 로컬에서 `http://localhost:8000` 으로 확인할 때. |
 
-배포 후 라이브 점검 캡처: `downloads/book-dashboard-v2-live.png`(첫 화면·언어 필터),
+배포 후 라이브 점검 캡처: `downloads/book-dashboard-v2-live.png`(첫 화면),
 `downloads/book-dashboard-v2-live-nyt.png`(NYT 탭), `downloads/book-dashboard-v2-live-detail.png`(상세 모달).
 
 ## 2. v1 → v2에서 달라진 점
@@ -136,3 +136,14 @@ python3 scripts/verify_preview.py
 
 `scripts/test_enrichment.py` — 보강 파서 단위 점검: **전체 통과**
 (네이버/카카오 응답 매핑, 사서추천 XML, 비어 있는 값만 채우는 병합 규칙)
+
+### 배포 후 라이브 점검 (2026-12-04)
+
+`scripts/verify_live.py https://indcrowness1-sys.github.io/book_dashboard/` — 실제 배포본을 Chromium으로 열어 **31/31 통과**
+
+- `index.html`·`data/books_v2.json`·`data/books_v2.js` 모두 HTTP 200 (6.1KB / 3.2MB / 3.2MB)
+- 2,386권(정보나루 1,813 · Open Library 543 · NYT 30) 로드, 첫 화면 카드 60장
+- 언어 필터: 전체(구분 없음) / 한국어 책 · 1,812권 / 영어 책 · 574권 — 각각 1,812 · 574권으로 정확히 분리
+- NYT 탭 30권, 1위 《The Bakery Dragon and the Giant Cookie》, 목록 날짜 2026-12-13, 상세 모달(순위·대상 연령·소개)
+- console error 0 · pageerror 0 · 요청 실패 0 · 4xx/5xx 응답 0
+- 스크린샷: `downloads/book-dashboard-v2-live.png`(첫 화면), `-live-lang-en.png`, `-live-nyt.png`, `-live-detail.png`
